@@ -855,3 +855,26 @@ body {
 .view[data-view="artists"]:has(.artist-detail.is-open) .view-header {
   display: none;
 }
+
+/* ============================================================
+   АВАТАРКА ПОЛЬЗОВАТЕЛЯ (hostor.jfif)
+   ============================================================ */
+.brand-mark {
+  overflow: hidden;
+  padding: 0;
+}
+
+.brand-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: inherit;
+}
+
+img.user-avatar,
+img.profile-avatar {
+  object-fit: cover;
+  display: block;
+  padding: 0;
+}

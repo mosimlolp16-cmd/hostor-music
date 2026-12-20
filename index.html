@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>hostor</title>
+  <!-- Иконка вкладки (вместо планеты) -->
+  <link rel="icon" type="image/jpeg" href="hostor.jfif">
+  <link rel="apple-touch-icon" href="hostor.jfif">
   <link rel="stylesheet" href="styli.css">
 </head>
 <body>
@@ -13,7 +16,9 @@
   <!-- ================= САЙДБАР ================= -->
   <aside class="sidebar">
     <div class="brand">
-      <div class="brand-mark">h</div>
+      <div class="brand-mark">
+        <img src="hostor.jfif" alt="hostor">
+      </div>
       <span class="brand-name">hostor</span>
     </div>
 
@@ -58,7 +63,7 @@
 
     <div class="sidebar-footer">
       <div class="user-chip">
-        <div class="user-avatar">U</div>
+        <img src="hostor.jfif" alt="Пользователь" class="user-avatar">
         <div class="user-info">
           <div class="user-name">Пользователь</div>
           <div class="user-sub">Бесплатный план</div>
@@ -95,6 +100,7 @@
       <h2 class="section-title">Популярные треки</h2>
       <section class="prot">
         <div class="track-list">
+
           <div class="track"
                data-artist-id="basta"
                data-src="Баста - Моя игра.mp3"
@@ -110,6 +116,23 @@
             </div>
             <span class="track-play">▶</span>
           </div>
+
+          <div class="track"
+               data-artist-id="basta"
+               data-src="Баста - Сансара.mp3"
+               data-title="Сансара"
+               data-artist="Баста"
+               data-cover="сансара.png"
+               data-lyrics="lyrics-2">
+            <span class="track-num">02</span>
+            <img class="track-cover" src="сансара.png" alt="">
+            <div class="track-info">
+              <p class="track-name">Сансара</p>
+              <p class="track-artist">Баста</p>
+            </div>
+            <span class="track-play">▶</span>
+          </div>
+
         </div>
       </section>
     </section>
@@ -152,6 +175,7 @@
           </div>
 
           <div class="track-list">
+
             <div class="track"
                  data-artist-id="basta"
                  data-src="Баста - Моя игра.mp3"
@@ -167,6 +191,23 @@
               </div>
               <span class="track-play">▶</span>
             </div>
+
+            <div class="track"
+                 data-artist-id="basta"
+                 data-src="Баста - Сансара.mp3"
+                 data-title="Сансара"
+                 data-artist="Баста"
+                 data-cover="сансара.png"
+                 data-lyrics="lyrics-2">
+              <span class="track-num">02</span>
+              <img class="track-cover" src="сансара.png" alt="">
+              <div class="track-info">
+                <p class="track-name">Сансара</p>
+                <p class="track-artist">Баста</p>
+              </div>
+              <span class="track-play">▶</span>
+            </div>
+
           </div>
         </section>
       </div>
@@ -181,7 +222,7 @@
       </header>
 
       <div class="profile-card">
-        <div class="profile-avatar">U</div>
+        <img src="hostor.jfif" alt="Пользователь" class="profile-avatar">
         <div class="profile-info">
           <h2 class="profile-name">Пользователь</h2>
           <p class="profile-sub">Бесплатный план · с нами с 2026</p>
@@ -266,8 +307,6 @@
 </div>
 
 <audio id="mu-game" preload="metadata"></audio>
-
-  <div class="track" data-lyrics="basta-moya-igra-solo"></div>
 
 <script type="text/plain" id="lyrics-1">
 [ti:Моя игра]
@@ -359,6 +398,59 @@
 [04:03.99]Она мне принадлежит и таким же, как и я
 [04:07.20]Моя игра, моя игра
 [04:09.31]Здесь правила одни, и цель одна
+</script>
+
+<script type="text/plain" id="lyrics-2">
+[ti:Сансара]
+[ar:Баста]
+[al:Сансара]
+[length:04:30]
+
+[00:26.00]Делай вопреки, делай от руки.
+[00:28.00]Мир переверни, небо опрокинь.
+[00:38.00]В каждом наброске, в каждом черновике -
+[00:41.30]Учитель продолжается в своем ученике.
+[00:51.00]Всю мою жизнь я иду ко дну.
+[00:53.00]Всю мою жизнь я искал любовь, чтобы любить одну.
+[01:03.00]Они сказали: «Нас поздно спасать и поздно лечить»...
+[01:07.00]Плевать, ведь наши дети будут лучше, чем мы;
+[01:12.00]Лучше, чем мы… Лучше, чем мы…
+[01:18.00]Когда меня не станет — я буду петь голосами
+[01:26.00]Моих детей и голосами их детей.
+[01:30.00]Нас просто меняют местами.
+[01:34.00]Таков закон Сансары, круговорот людей.
+[01:41.00]Ой, мама…
+[01:44.00]Когда меня не станет — я буду петь голосами
+[01:51.00]Моих детей и голосами их детей.
+[01:56.00]Нас просто меняют местами.
+[02:00.00]Таков закон Сансары, круговорот людей.
+[02:06.00]Ой, мама…
+[02:08.00]Нас не стереть, мы живем назло.
+[02:12.00]Пусть не везет, но мы свое возьмём.
+[02:20.00]Это небо вместо сцены, здесь все верх ногами.
+[02:23.00]И эти звёзды в темноте — тобой зажженный фонарь, эй!
+[02:33.00]Тысяча меня до меня, и после меня будет.
+[02:37.00]Тысяча меня и в тысячах не меня, тысяча меня.
+[02:46.00]И мы снова вдребезги, и нас не починить.
+[02:50.00]Плевать, ведь наши дети будут лучше, чем мы.
+[02:58.00]Лучше, чем мы… Лучше, чем мы…
+[03:01.00]Когда меня не станет — я буду петь голосами
+[03:08.00]Моих детей и голосами их детей.
+[03:13.00]Нас просто меняют местами.
+[03:16.00]Таков закон Сансары, круговорот людей.
+[03:23.00]Ой, мама…
+[03:26.00]Когда меня не станет — я буду петь голосами
+[03:34.00]Моих детей и голосами их детей.
+[03:38.00]Нас просто меняют местами.
+[03:42.00]Таков закон Сансары, круговорот людей.
+[03:49.00]Ой, мама…
+[03:54.00]Когда меня не станет — я буду петь голосами.
+[04:03.00]Моих детей и голосами их детей.
+[04:07.00]Нас просто меняют местами.
+[04:11.00]Таков закон Сансары, круговорот людей.
+[04:17.00]О-о-ой, мама…
+[04:20.00]Когда меня не станет — я буду петь голосами
+[04:28.00]Моих детей и голосами их детей…
 </script>
 
 <script src="script.js"></script>
