@@ -96,43 +96,27 @@
         <img src="баста.png" alt="Баста" class="home-hero-img">
       </div>
 
-      <h2 class="section-title">Популярные треки</h2>
+      <h2 class="section-title">Для вас</h2>
       <section class="prot">
-        <div class="track-list">
+        <div class="track-list" id="home-for-you"></div>
+      </section>
 
-          <div class="track"
-               data-artist-id="basta"
-               data-src="Баста - Моя игра.mp3"
-               data-title="Моя игра"
-               data-artist="Баста"
-               data-cover="моя игра .png"
-               data-lyrics="lyrics-1">
-            <span class="track-num">01</span>
-            <img class="track-cover" src="моя игра .png" alt="">
-            <div class="track-info">
-              <p class="track-name">Моя игра</p>
-              <p class="track-artist">Баста</p>
-            </div>
-            <span class="track-play">▶</span>
-          </div>
+      <h2 class="section-title" style="margin-top:28px;">Популярное</h2>
+      <section class="prot">
+        <div class="track-list" id="home-popular"></div>
+      </section>
 
-          <div class="track"
-               data-artist-id="basta"
-               data-src="Баста - Сансара.mp3"
-               data-title="Сансара"
-               data-artist="Баста"
-               data-cover="сансара.png"
-               data-lyrics="lyrics-2">
-            <span class="track-num">02</span>
-            <img class="track-cover" src="сансара.png" alt="">
-            <div class="track-info">
-              <p class="track-name">Сансара</p>
-              <p class="track-artist">Баста</p>
-            </div>
-            <span class="track-play">▶</span>
-          </div>
+      <h2 class="section-title" style="margin-top:28px;">Популярные артисты</h2>
+      <div class="artists-grid" id="home-top-artists"></div>
 
-        </div>
+      <h2 class="section-title" style="margin-top:28px;">Радио</h2>
+      <section class="prot radio-block">
+        <div class="radio-list" id="home-radio-list"></div>
+        <form class="radio-add-form" id="radio-add-form">
+          <input type="text" id="radio-custom-name" placeholder="Название радиостанции">
+          <input type="url" id="radio-custom-url" placeholder="Прямая ссылка на поток (.mp3 / .aac / icecast)">
+          <button type="submit" class="btn-primary">Добавить</button>
+        </form>
       </section>
     </section>
 
@@ -171,9 +155,10 @@
             <span class="col-title">Название</span>
           </div>
 
-          <div class="track-list">
+          <div class="track-list" id="artist-tracks-basta">
 
             <div class="track"
+                 data-track-slug="basta-moya-igra"
                  data-artist-id="basta"
                  data-src="Баста - Моя игра.mp3"
                  data-title="Моя игра"
@@ -186,10 +171,12 @@
                 <p class="track-name">Моя игра</p>
                 <p class="track-artist">Баста</p>
               </div>
+              <button class="track-fav" type="button" title="В любимые">♡</button>
               <span class="track-play">▶</span>
             </div>
 
             <div class="track"
+                 data-track-slug="basta-sansara"
                  data-artist-id="basta"
                  data-src="Баста - Сансара.mp3"
                  data-title="Сансара"
@@ -202,6 +189,7 @@
                 <p class="track-name">Сансара</p>
                 <p class="track-artist">Баста</p>
               </div>
+              <button class="track-fav" type="button" title="В любимые">♡</button>
               <span class="track-play">▶</span>
             </div>
 
@@ -217,40 +205,61 @@
         <h1 class="view-title">Профиль</h1>
       </header>
 
-      <!-- Форма входа / регистрации -->
       <div class="auth-card" id="auth-card">
+        <div class="auth-hero">
+          <img src="hostor.jfif" alt="" class="auth-hero-img">
+          <div>
+            <h2 class="auth-hero-title">Добро пожаловать в hostor</h2>
+            <p class="auth-hero-sub">Войдите, чтобы сохранять любимые треки и статистику</p>
+          </div>
+        </div>
+
         <div class="auth-tabs">
           <button type="button" class="auth-tab is-active" id="tab-login">Вход</button>
           <button type="button" class="auth-tab" id="tab-register">Регистрация</button>
         </div>
 
         <form class="auth-form" id="form-login">
-          <input type="email" id="login-email" placeholder="Email" required autocomplete="email">
-          <input type="password" id="login-password" placeholder="Пароль" required autocomplete="current-password">
-          <button type="submit" class="btn-primary">Войти</button>
+          <label class="auth-label">Email</label>
+          <input type="email" id="login-email" placeholder="you@example.com" required autocomplete="email">
+          <label class="auth-label">Пароль</label>
+          <input type="password" id="login-password" placeholder="••••••••" required autocomplete="current-password">
+          <button type="submit" class="btn-primary auth-submit">Войти</button>
           <p class="auth-error" id="login-error"></p>
         </form>
 
         <form class="auth-form" id="form-register" hidden>
-          <input type="text" id="reg-name" placeholder="Имя или ник" required autocomplete="nickname">
-          <input type="email" id="reg-email" placeholder="Email" required autocomplete="email">
-          <input type="password" id="reg-password" placeholder="Пароль (минимум 6 символов)" required minlength="6" autocomplete="new-password">
-          <button type="submit" class="btn-primary">Создать аккаунт</button>
+          <label class="auth-label">Имя или ник</label>
+          <input type="text" id="reg-name" placeholder="Как вас показывать" required autocomplete="nickname">
+          <label class="auth-label">Email</label>
+          <input type="email" id="reg-email" placeholder="you@example.com" required autocomplete="email">
+          <label class="auth-label">Пароль</label>
+          <input type="password" id="reg-password" placeholder="Минимум 6 символов" required minlength="6" autocomplete="new-password">
+          <button type="submit" class="btn-primary auth-submit">Создать аккаунт</button>
           <p class="auth-error" id="reg-error"></p>
         </form>
       </div>
 
-      <!-- Карточка профиля (когда вошёл) -->
       <div class="profile-card" id="profile-card" hidden>
         <img src="hostor.jfif" alt="Пользователь" class="profile-avatar">
         <div class="profile-info">
           <h2 class="profile-name" id="profile-name">Пользователь</h2>
-          <p class="profile-sub" id="profile-sub">Бесплатный план · с нами с 2026</p>
+          <p class="profile-sub" id="profile-sub">Бесплатный план</p>
         </div>
         <button class="btn-ghost" id="logout-btn" type="button">Выйти</button>
       </div>
 
-      <!-- Статистика (когда вошёл) -->
+      <div class="artist-cta-card" id="artist-cta-card" hidden>
+        <div class="artist-cta-text">
+          <h3>Вы исполнитель?</h3>
+          <p id="artist-cta-desc">
+            Хотите добавить свою музыку и профиль исполнителя? Напишите администратору в Telegram:
+            <a href="https://t.me/ВАШ_ТЕЛЕГРАМ" target="_blank" rel="noopener">@ВАШ_ТЕЛЕГРАМ</a> — продолжим общение там.
+          </p>
+        </div>
+        <button class="btn-primary" id="go-my-artist-btn" type="button" hidden>Моя страница артиста</button>
+      </div>
+
       <div id="profile-stats" hidden>
         <div class="stats-grid">
           <div class="stat-card">
@@ -267,8 +276,13 @@
           </div>
         </div>
 
-        <button class="btn-ghost profile-reset" id="profile-reset" type="button">
-          Сбросить статистику
+        <h2 class="section-title" style="margin-top:24px;">Любимые треки</h2>
+        <section class="prot">
+          <div class="track-list" id="favorites-list"></div>
+        </section>
+
+        <button class="btn-ghost profile-reset" id="profile-reset" style="margin-top:18px;">
+          Сбросить локальную статистику
         </button>
       </div>
     </section>
@@ -477,8 +491,7 @@
 [04:28.00]Моих детей и голосами их детей…
 </script>
 
-<!-- Supabase SDK -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="script.js?v=3"></script>
+<script src="script.js?v=6"></script>
 </body>
 </html>
