@@ -33,8 +33,6 @@ let currentTrack     = null;
 let currentTrackSlug = null;
 let currentLyrics    = [];
 let lastActiveLine   = -1;
-let isRadioMode      = false;
-let currentRadio     = null;
 
 /* Полное прослушивание (85% трека) */
 const FULL_LISTEN_RATIO = 0.85;
@@ -78,7 +76,12 @@ function showArtistDetail(artistId) {
 
 document.addEventListener('click', (e) => {
   const circle = e.target.closest('.artist-circle');
-  if (circle) showArtistDetail(circle.dataset.artistId);
+  if (circle) {
+    if (circle.closest('#home-top-artists')) {
+      switchView('artists');
+    }
+    showArtistDetail(circle.dataset.artistId);
+  }
   const back = e.target.closest('.artist-back');
   if (back) showArtistGrid();
 });
@@ -338,7 +341,7 @@ function renderFavoritesList() {
 }
 
 /* ============================================================
-   ГЛАВНАЯ: ДЛЯ ВАС / ПОПУЛЯРНОЕ / ТОП АРТИСТОВ
+   ГЛАВНАЯ: ДЛЯ ВАС / ПОПУЛЯРНОЕ / ТОП АРТИСТОВ СВЕРХУ
    ============================================================ */
 function renderHomeSections() {
   const forYouEl = document.getElementById('home-for-you');
@@ -403,84 +406,6 @@ function renderPopularArtists() {
 }
 
 /* ============================================================
-   РАДИО (просто в блоке на главной, без шторок)
-   ============================================================ */
-const DEFAULT_STATIONS = [
-  { name: 'Рекорд (пример ссылки)', url: 'https://radio.example.com/stream.mp3' }
-];
-let radioStations = [];
-
-async function loadRadioStations() {
-  const local = JSON.parse(localStorage.getItem('hostor_radio') || '[]');
-  radioStations = [...DEFAULT_STATIONS, ...local];
-
-  try {
-    const { data } = await sb.from('radio_stations').select('name, stream_url').eq('is_active', true);
-    if (Array.isArray(data) && data.length) {
-      radioStations = data.map(r => ({ name: r.name, url: r.stream_url }));
-    }
-  } catch (_) {}
-
-  renderRadioList();
-}
-
-function renderRadioList() {
-  const container = document.getElementById('home-radio-list');
-  if (!container) return;
-  container.innerHTML = '';
-
-  radioStations.forEach(st => {
-    const btn = document.createElement('button');
-    btn.className = 'radio-item';
-    btn.type = 'button';
-    if (isRadioMode && currentRadio?.url === st.url) btn.classList.add('is-playing');
-    btn.innerHTML = `<span>${st.name}</span><span>▶ LIVE</span>`;
-    btn.addEventListener('click', () => playRadio(st));
-    container.appendChild(btn);
-  });
-}
-
-function playRadio(station) {
-  if (!station?.url) return;
-  isRadioMode = true;
-  currentRadio = station;
-  currentTrack = null;
-  currentTrackSlug = null;
-
-  audio.src = station.url;
-  audio.play().catch(() => {});
-
-  player.classList.add('is-visible', 'is-radio-mode');
-  nameEl.textContent = station.name;
-  nameBigEl.textContent = station.name;
-  artistEl.textContent = 'Радио · LIVE';
-  artistBigEl.textContent = 'Радио · LIVE';
-  coverEl.src = 'hostor.jfif';
-  coverBigEl.src = 'hostor.jfif';
-
-  fill.style.width = '0%';
-  timeCur.textContent = 'LIVE';
-  timeDur.textContent = '';
-
-  renderLyrics([]);
-  renderRadioList();
-}
-
-document.getElementById('radio-add-form')?.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const name = document.getElementById('radio-custom-name').value.trim();
-  const url  = document.getElementById('radio-custom-url').value.trim();
-  if (!name || !url) return;
-
-  const local = JSON.parse(localStorage.getItem('hostor_radio') || '[]');
-  local.push({ name, url });
-  localStorage.setItem('hostor_radio', JSON.stringify(local));
-  radioStations.push({ name, url });
-  renderRadioList();
-  e.target.reset();
-});
-
-/* ============================================================
    СТАТИСТИКА ПРОФИЛЯ
    ============================================================ */
 let secondCounter = null;
@@ -530,9 +455,6 @@ const formRegister  = document.getElementById('form-register');
 const loginError    = document.getElementById('login-error');
 const regError      = document.getElementById('reg-error');
 
-const artistCtaCard = document.getElementById('artist-cta-card');
-const goArtistBtn   = document.getElementById('go-my-artist-btn');
-
 let currentUser = null;
 
 function getUserFromSession(session) {
@@ -545,58 +467,27 @@ function getUserFromSession(session) {
   };
 }
 
-async function checkIsArtist(userId) {
-  if (!userId) return null;
-  try {
-    const { data } = await sb
-      .from('artists')
-      .select('slug, name')
-      .eq('user_id', userId)
-      .maybeSingle();
-    return data || null;
-  } catch (_) {
-    return null;
-  }
-}
-
-async function applyAuthUI() {
+function applyAuthUI() {
   if (currentUser) {
     authCard.hidden = true;
     profileCard.hidden = false;
     profileStats.hidden = false;
-    artistCtaCard.hidden = false;
 
     profileNameEl.textContent = currentUser.name;
     profileSubEl.textContent = currentUser.email;
 
     sidebarName.textContent = currentUser.name;
     sidebarSub.textContent = 'Аккаунт hostor';
-
-    const artist = await checkIsArtist(currentUser.id);
-    if (artist) {
-      goArtistBtn.hidden = false;
-      goArtistBtn.dataset.slug = artist.slug;
-    } else {
-      goArtistBtn.hidden = true;
-    }
   } else {
     authCard.hidden = false;
     profileCard.hidden = true;
     profileStats.hidden = true;
-    artistCtaCard.hidden = true;
 
     sidebarName.textContent = 'Гость';
     sidebarSub.textContent = 'Войти в аккаунт';
   }
   updateProfileStats();
 }
-
-goArtistBtn?.addEventListener('click', () => {
-  const slug = goArtistBtn.dataset.slug;
-  if (!slug) return;
-  switchView('artists');
-  showArtistDetail(slug);
-});
 
 function switchAuthTab(tab) {
   const isLogin = tab === 'login';
@@ -621,7 +512,7 @@ formLogin?.addEventListener('submit', async (e) => {
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
     if (error) throw error;
     currentUser = getUserFromSession(data.session);
-    await applyAuthUI();
+    applyAuthUI();
     formLogin.reset();
   } catch (err) {
     loginError.textContent = err.message || 'Ошибка входа';
@@ -645,7 +536,7 @@ formRegister?.addEventListener('submit', async (e) => {
 
     if (data.session) {
       currentUser = getUserFromSession(data.session);
-      await applyAuthUI();
+      applyAuthUI();
       formRegister.reset();
     } else {
       regError.textContent = 'Аккаунт создан. Подтверди почту или войди.';
@@ -658,7 +549,7 @@ formRegister?.addEventListener('submit', async (e) => {
 logoutBtn?.addEventListener('click', async () => {
   await sb.auth.signOut();
   currentUser = null;
-  await applyAuthUI();
+  applyAuthUI();
 });
 
 sidebarChip?.addEventListener('click', () => switchView('profile'));
@@ -666,11 +557,11 @@ sidebarChip?.addEventListener('click', () => switchView('profile'));
 async function initAuth() {
   const { data } = await sb.auth.getSession();
   currentUser = getUserFromSession(data.session);
-  await applyAuthUI();
+  applyAuthUI();
 
-  sb.auth.onAuthStateChange(async (_event, session) => {
+  sb.auth.onAuthStateChange((_event, session) => {
     currentUser = getUserFromSession(session);
-    await applyAuthUI();
+    applyAuthUI();
     loadFavorites();
   });
 }
@@ -722,7 +613,6 @@ function renderLyrics(lines) {
     p.textContent = line.text || '…';
     p.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (isRadioMode) return;
       audio.currentTime = line.time;
       if (audio.paused) audio.play();
     });
@@ -742,7 +632,7 @@ function scrollToLine(idx) {
 }
 
 function updateLyricState() {
-  if (!currentLyrics.length || isRadioMode) return;
+  if (!currentLyrics.length) return;
   const t = audio.currentTime;
   let active = -1;
   for (let i = 0; i < currentLyrics.length; i++) {
@@ -765,10 +655,6 @@ function updateLyricState() {
    ЗАГРУЗКА ТРЕКА
    ============================================================ */
 function loadTrack(track, autoplay = true) {
-  isRadioMode = false;
-  currentRadio = null;
-  player.classList.remove('is-radio-mode');
-
   currentTrack = track;
   currentTrackSlug = track.slug;
   currentPlayCounted = false;
@@ -813,7 +699,7 @@ document.addEventListener('click', (e) => {
   const track = getTrackBySlug(slug);
   if (!track) return;
 
-  if (currentTrack && currentTrack.slug === track.slug && !isRadioMode) {
+  if (currentTrack && currentTrack.slug === track.slug) {
     audio.paused ? audio.play() : audio.pause();
   } else {
     loadTrack(track);
@@ -844,7 +730,7 @@ lyricsToggle.addEventListener('click', (e) => {
 
 bar.addEventListener('click', (e) => {
   e.stopPropagation();
-  if (isRadioMode || !audio.duration) return;
+  if (!audio.duration) return;
   const rect = bar.getBoundingClientRect();
   const ratio = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
   audio.currentTime = ratio * audio.duration;
@@ -853,7 +739,7 @@ bar.addEventListener('click', (e) => {
 document.getElementById('home-play-btn')?.addEventListener('click', () => {
   const first = ALL_TRACKS.find(t => t.artistId === 'basta') || ALL_TRACKS[0];
   if (!first) return;
-  if (currentTrack?.slug === first.slug && !isRadioMode) {
+  if (currentTrack?.slug === first.slug) {
     if (audio.paused) audio.play();
   } else {
     loadTrack(first);
@@ -875,7 +761,7 @@ audio.addEventListener('playing', () => {
 
 audio.addEventListener('play', () => {
   setPlayIcons(true);
-  if (!isRadioMode && audio.currentTime < 1) {
+  if (audio.currentTime < 1) {
     currentPlayCounted = false;
   }
 });
@@ -899,12 +785,6 @@ audio.addEventListener('ended', () => {
 });
 
 audio.addEventListener('timeupdate', () => {
-  if (isRadioMode) {
-    timeCur.textContent = 'LIVE';
-    timeDur.textContent = '';
-    return;
-  }
-
   const pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
   fill.style.width = pct + '%';
   timeCur.textContent = fmt(audio.currentTime);
@@ -924,7 +804,6 @@ audio.addEventListener('timeupdate', () => {
 });
 
 audio.addEventListener('loadedmetadata', () => {
-  if (isRadioMode) return;
   timeDur.textContent = fmt(audio.duration);
 });
 
@@ -936,7 +815,6 @@ updateAllPlaysUI();
 updateProfileStats();
 renderHomeSections();
 renderPopularArtists();
-loadRadioStations();
 loadFavorites();
 loadPlaysFromSupabase();
 initAuth();
