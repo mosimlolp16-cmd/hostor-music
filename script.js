@@ -1,7 +1,7 @@
 /* ============================================================
-   SUPABASE
+   SUPABASE (URL очищен от /rest/v1, ключ вставлен)
    ============================================================ */
-const SUPABASE_URL      = 'https://kgfgupvzqqlbcblophyz.supabase.co9';
+const SUPABASE_URL      = 'https://kgfgupvzqqlbcblophyz.supabase.co'.replace(/\/+$/, '').replace(/\/rest\/v1$/, '');
 const SUPABASE_ANON_KEY = 'sb_publishable_JLT0q8awwB2RqS7MMhY98A_c_lM0RzV';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -352,7 +352,7 @@ formRegister?.addEventListener('submit', async (e) => {
       applyAuthUI();
       formRegister.reset();
     } else {
-      regError.textContent = 'Аккаунт создан. Проверь почту или войди.';
+      regError.textContent = 'Аккаунт создан. Подтверди почту или войди.';
     }
   } catch (err) {
     regError.textContent = err.message || 'Ошибка регистрации';
