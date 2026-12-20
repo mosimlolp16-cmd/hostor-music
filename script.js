@@ -1,7 +1,7 @@
 /* ============================================================
-   SUPABASE (URL очищен от /rest/v1, ключ вставлен)
+   SUPABASE
    ============================================================ */
-const SUPABASE_URL      = 'https://kgfgupvzqqlbcblophyz.supabase.co'.replace(/\/+$/, '').replace(/\/rest\/v1$/, '');
+const SUPABASE_URL      = 'https://kgfgupvzqqlbcblophyz.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_JLT0q8awwB2RqS7MMhY98A_c_lM0RzV';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -22,19 +22,23 @@ const bar          = document.querySelector('.one-audio');
 const fill         = document.querySelector('.one-audio-fill');
 const timeCur      = document.querySelector('.time.current');
 const timeDur      = document.querySelector('.time.duration');
-const tracks       = document.querySelectorAll('.track');
 const lyricsScroll = document.getElementById('lyrics-scroll');
 const lyricsToggle = document.getElementById('lyrics-toggle');
 const navItems     = document.querySelectorAll('.nav-item');
 const views        = document.querySelectorAll('.view');
 const artistsGrid  = document.getElementById('artists-grid');
-const artistCircles= document.querySelectorAll('.artist-circle');
 const artistDetails= document.querySelectorAll('.artist-detail');
-const artistBacks  = document.querySelectorAll('.artist-back');
 
-let currentTrack   = null;
-let currentLyrics  = [];
-let lastActiveLine = -1;
+let currentTrack     = null;
+let currentTrackSlug = null;
+let currentLyrics    = [];
+let lastActiveLine   = -1;
+let isRadioMode      = false;
+let currentRadio     = null;
+
+/* Полное прослушивание (85% трека) */
+const FULL_LISTEN_RATIO = 0.85;
+let currentPlayCounted  = false;
 
 /* ============================================================
    НАВИГАЦИЯ
@@ -46,135 +50,115 @@ function switchView(viewName) {
   views.forEach(view =>
     view.classList.toggle('is-active', view.dataset.view === viewName)
   );
-
   if (viewName === 'artists') showArtistGrid();
   if (viewName === 'profile') updateProfileStats();
-
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-navItems.forEach(item => {
-  item.addEventListener('click', () => switchView(item.dataset.view));
-});
-
-document.querySelectorAll('[data-nav]').forEach(btn => {
-  btn.addEventListener('click', () => switchView(btn.dataset.nav));
-});
+navItems.forEach(item => item.addEventListener('click', () => switchView(item.dataset.view)));
+document.querySelectorAll('[data-nav]').forEach(btn =>
+  btn.addEventListener('click', () => switchView(btn.dataset.nav))
+);
 
 /* ============================================================
-   АРТИСТЫ: сетка ↔ страница артиста
+   АРТИСТЫ
    ============================================================ */
 function showArtistGrid() {
   artistsGrid?.classList.remove('is-hidden');
   artistDetails.forEach(d => d.classList.remove('is-open'));
-  const artistsHeader = document.querySelector('.view[data-view="artists"] .view-header');
-  if (artistsHeader) artistsHeader.style.display = '';
 }
 
 function showArtistDetail(artistId) {
   artistsGrid?.classList.add('is-hidden');
-  artistDetails.forEach(d => {
-    d.classList.toggle('is-open', d.dataset.artistPage === artistId);
-  });
-  const artistsHeader = document.querySelector('.view[data-view="artists"] .view-header');
-  if (artistsHeader) artistsHeader.style.display = 'none';
+  artistDetails.forEach(d =>
+    d.classList.toggle('is-open', d.dataset.artistPage === artistId)
+  );
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-artistCircles.forEach(circle => {
-  circle.addEventListener('click', () => {
-    showArtistDetail(circle.dataset.artistId);
-  });
-});
-
-artistBacks.forEach(btn => {
-  btn.addEventListener('click', () => showArtistGrid());
+document.addEventListener('click', (e) => {
+  const circle = e.target.closest('.artist-circle');
+  if (circle) showArtistDetail(circle.dataset.artistId);
+  const back = e.target.closest('.artist-back');
+  if (back) showArtistGrid();
 });
 
 /* ============================================================
-   ПРОСЛУШИВАНИЯ ЗА МЕСЯЦ (каждый запуск = +1)
+   СБОР ТРЕКОВ ИЗ DOM
    ============================================================ */
-const LISTEN_THRESHOLD_MS = 3000;
-let listenTimer = null;
+const ALL_TRACKS = [];
 
-function getMonthKey() {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-}
-
-function getArtistId(trackEl) {
-  if (trackEl && trackEl.dataset && trackEl.dataset.artistId) {
-    return trackEl.dataset.artistId;
-  }
-  return 'default';
-}
-
-function getTrackSrc(trackEl) {
-  return trackEl.dataset.src || trackEl.dataset.title || 'unknown';
-}
-
-function getTrackListenerKey(trackEl) {
-  return `${getArtistId(trackEl)}_${getMonthKey()}_${getTrackSrc(trackEl)}`;
-}
-
-function getTrackListeners(trackEl) {
-  const key = `hostor_listeners_${getTrackListenerKey(trackEl)}`;
-  return parseInt(localStorage.getItem(key) || '0', 10);
-}
-
-function addTrackListener(trackEl) {
-  const monthKey = getMonthKey();
-  const artistId = getArtistId(trackEl);
-  const src      = getTrackSrc(trackEl);
-  const countKey = `hostor_listeners_${artistId}_${monthKey}_${src}`;
-
-  const current = parseInt(localStorage.getItem(countKey) || '0', 10);
-  localStorage.setItem(countKey, String(current + 1));
-  return true;
-}
-
-function getArtistListeners(artistId) {
-  const seen = new Set();
-  let total = 0;
-  tracks.forEach(t => {
-    if (getArtistId(t) !== artistId) return;
-    const src = getTrackSrc(t);
-    if (seen.has(src)) return;
-    seen.add(src);
-    total += getTrackListeners(t);
+function collectTracksFromDOM() {
+  ALL_TRACKS.length = 0;
+  document.querySelectorAll('.track').forEach(el => {
+    const slug = el.dataset.trackSlug || el.dataset.src || el.dataset.title;
+    if (!slug) return;
+    if (ALL_TRACKS.some(t => t.slug === slug)) return;
+    ALL_TRACKS.push({
+      slug,
+      artistId: el.dataset.artistId || 'default',
+      src: el.dataset.src,
+      title: el.dataset.title || 'Без названия',
+      artist: el.dataset.artist || '',
+      cover: el.dataset.cover || '',
+      lyricsId: el.dataset.lyrics || '',
+      plays: 0
+    });
   });
-  return total;
 }
 
-function getTotalMonthlyListeners() {
-  const seen = new Set();
-  let total = 0;
-  tracks.forEach(t => {
-    const key = getTrackListenerKey(t);
-    if (seen.has(key)) return;
-    seen.add(key);
-    total += parseInt(localStorage.getItem(`hostor_listeners_${key}`) || '0', 10);
-  });
-  return total;
+function createTrackElement(track) {
+  const div = document.createElement('div');
+  div.className = 'track';
+  div.dataset.trackSlug = track.slug;
+  div.dataset.artistId  = track.artistId;
+  div.dataset.src       = track.src;
+  div.dataset.title     = track.title;
+  div.dataset.artist    = track.artist;
+  div.dataset.cover     = track.cover;
+  div.dataset.lyrics    = track.lyricsId;
+
+  div.innerHTML = `
+    <span class="track-num">♪</span>
+    <img class="track-cover" src="${track.cover || ''}" alt="">
+    <div class="track-info">
+      <p class="track-name">${track.title}</p>
+      <p class="track-artist">${track.artist}</p>
+    </div>
+    <button class="track-fav" type="button" title="В любимые">♡</button>
+    <span class="track-play">▶</span>
+  `;
+  return div;
 }
 
-function formatListeners(n) {
+/* ============================================================
+   ПРОСЛУШИВАНИЯ (Supabase)
+   ============================================================ */
+function getTrackBySlug(slug) {
+  return ALL_TRACKS.find(t => t.slug === slug) || null;
+}
+
+function getArtistPlays(artistId) {
+  return ALL_TRACKS
+    .filter(t => t.artistId === artistId)
+    .reduce((sum, t) => sum + (t.plays || 0), 0);
+}
+
+function getTotalPlays() {
+  return ALL_TRACKS.reduce((sum, t) => sum + (t.plays || 0), 0);
+}
+
+function formatNumber(n) {
   if (n >= 1_000_000) return (n / 1_000_000).toFixed(1).replace('.', ',') + ' млн';
-  if (n >= 1_000)     return (n / 1_000).toFixed(1).replace('.', ',') + ' тыс.';
+  if (n >= 1_000) return (n / 1_000).toFixed(1).replace('.', ',') + ' тыс.';
   return String(n);
 }
 
-function formatListenersShort(n) {
-  if (n >= 1_000_000) return (n / 1_000_000).toFixed(1).replace('.', ',') + ' млн';
-  if (n >= 1_000)     return (n / 1_000).toFixed(1).replace('.', ',') + ' тыс.';
-  return String(n);
-}
-
-function updateAllListenerUIs(animateArtistId = null) {
+function updateAllPlaysUI(animateArtistId = null) {
   document.querySelectorAll('[data-listeners-for]').forEach(el => {
     const artistId = el.dataset.listenersFor;
-    const count = getArtistListeners(artistId);
-    el.textContent = `Прослушиваний за месяц: ${formatListeners(count)}`;
+    const count = getArtistPlays(artistId);
+    el.textContent = `Прослушиваний за месяц: ${formatNumber(count)}`;
     if (animateArtistId && artistId === animateArtistId) {
       el.classList.remove('is-bump');
       void el.offsetWidth;
@@ -184,30 +168,317 @@ function updateAllListenerUIs(animateArtistId = null) {
 
   document.querySelectorAll('[data-listeners-short-for]').forEach(el => {
     const artistId = el.dataset.listenersShortFor;
-    el.textContent = formatListenersShort(getArtistListeners(artistId));
+    el.textContent = formatNumber(getArtistPlays(artistId));
   });
 
   const statEl = document.getElementById('stat-listeners');
-  if (statEl) statEl.textContent = getTotalMonthlyListeners();
+  if (statEl) statEl.textContent = formatNumber(getTotalPlays());
 }
 
-function scheduleListenCount() {
-  if (listenTimer) { clearTimeout(listenTimer); listenTimer = null; }
-  if (!currentTrack) return;
+async function loadPlaysFromSupabase() {
+  try {
+    const { data, error } = await sb
+      .from('tracks')
+      .select('slug, plays, title, artist_slug, artist_name, src, cover, lyrics_id');
 
-  listenTimer = setTimeout(() => {
-    listenTimer = null;
-    if (audio.paused || !currentTrack) return;
-    const artistId = getArtistId(currentTrack);
-    if (addTrackListener(currentTrack)) {
-      updateAllListenerUIs(artistId);
+    if (error) throw error;
+
+    if (Array.isArray(data)) {
+      data.forEach(row => {
+        const existing = ALL_TRACKS.find(t => t.slug === row.slug);
+        if (existing) {
+          existing.plays = row.plays || 0;
+        } else if (row.slug) {
+          ALL_TRACKS.push({
+            slug: row.slug,
+            artistId: row.artist_slug || 'basta',
+            src: row.src,
+            title: row.title,
+            artist: row.artist_name,
+            cover: row.cover || '',
+            lyricsId: row.lyrics_id || '',
+            plays: row.plays || 0
+          });
+        }
+      });
     }
-  }, LISTEN_THRESHOLD_MS);
+
+    updateAllPlaysUI();
+    renderHomeSections();
+    renderPopularArtists();
+  } catch (err) {
+    console.warn('Не удалось загрузить прослушивания:', err.message);
+    updateAllPlaysUI();
+  }
 }
 
-function cancelListenCount() {
-  if (listenTimer) { clearTimeout(listenTimer); listenTimer = null; }
+async function recordFullPlay(track) {
+  if (!track) return;
+
+  track.plays = (track.plays || 0) + 1;
+  updateAllPlaysUI(track.artistId);
+
+  try {
+    const { data: userData } = await sb.auth.getUser();
+    const userId = userData?.user?.id || null;
+
+    await sb.rpc('increment_track_play', {
+      p_track_slug: track.slug,
+      p_user_id: userId,
+      p_seconds: audio.currentTime || 0,
+      p_duration: audio.duration || 0
+    });
+
+    const played = JSON.parse(localStorage.getItem('hostor_stats_tracks') || '[]');
+    if (!played.includes(track.slug)) {
+      played.push(track.slug);
+      localStorage.setItem('hostor_stats_tracks', JSON.stringify(played));
+    }
+
+    renderHomeSections();
+  } catch (err) {
+    console.warn('Ошибка записи прослушивания:', err.message);
+  }
 }
+
+/* ============================================================
+   ЛЮБИМЫЕ ТРЕКИ
+   ============================================================ */
+let favoriteSlugs = new Set();
+
+async function loadFavorites() {
+  const local = JSON.parse(localStorage.getItem('hostor_favorites') || '[]');
+  favoriteSlugs = new Set(local);
+  updateFavButtons();
+  renderFavoritesList();
+
+  try {
+    const { data: userData } = await sb.auth.getUser();
+    if (!userData?.user) return;
+
+    const { data, error } = await sb
+      .from('favorites')
+      .select('track_slug')
+      .eq('user_id', userData.user.id);
+
+    if (!error && Array.isArray(data)) {
+      data.forEach(row => favoriteSlugs.add(row.track_slug));
+      localStorage.setItem('hostor_favorites', JSON.stringify([...favoriteSlugs]));
+      updateFavButtons();
+      renderFavoritesList();
+    }
+  } catch (_) {}
+}
+
+function updateFavButtons() {
+  document.querySelectorAll('.track').forEach(el => {
+    const slug = el.dataset.trackSlug;
+    const btn = el.querySelector('.track-fav');
+    if (!btn || !slug) return;
+    btn.classList.toggle('is-fav', favoriteSlugs.has(slug));
+    btn.textContent = favoriteSlugs.has(slug) ? '♥' : '♡';
+  });
+}
+
+async function toggleFavorite(slug) {
+  if (!slug) return;
+
+  const wasFav = favoriteSlugs.has(slug);
+  if (wasFav) favoriteSlugs.delete(slug);
+  else favoriteSlugs.add(slug);
+
+  localStorage.setItem('hostor_favorites', JSON.stringify([...favoriteSlugs]));
+  updateFavButtons();
+  renderFavoritesList();
+
+  try {
+    const { data: userData } = await sb.auth.getUser();
+    if (!userData?.user) return;
+
+    if (wasFav) {
+      await sb.from('favorites').delete()
+        .eq('user_id', userData.user.id)
+        .eq('track_slug', slug);
+    } else {
+      await sb.from('favorites').insert({
+        user_id: userData.user.id,
+        track_slug: slug
+      });
+    }
+  } catch (err) {
+    console.warn('Ошибка синхронизации избранного:', err.message);
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const favBtn = e.target.closest('.track-fav');
+  if (favBtn) {
+    e.stopPropagation();
+    const trackEl = favBtn.closest('.track');
+    if (trackEl?.dataset.trackSlug) toggleFavorite(trackEl.dataset.trackSlug);
+  }
+});
+
+function renderFavoritesList() {
+  const container = document.getElementById('favorites-list');
+  if (!container) return;
+  container.innerHTML = '';
+
+  const favTracks = ALL_TRACKS.filter(t => favoriteSlugs.has(t.slug));
+  if (!favTracks.length) {
+    const p = document.createElement('p');
+    p.className = 'empty-note';
+    p.textContent = 'Пока нет любимых треков — нажми ♡ на треке.';
+    container.appendChild(p);
+    return;
+  }
+
+  favTracks.forEach(t => container.appendChild(createTrackElement(t)));
+  updateFavButtons();
+}
+
+/* ============================================================
+   ГЛАВНАЯ: ДЛЯ ВАС / ПОПУЛЯРНОЕ / ТОП АРТИСТОВ
+   ============================================================ */
+function renderHomeSections() {
+  const forYouEl = document.getElementById('home-for-you');
+  const popularEl = document.getElementById('home-popular');
+  if (!forYouEl || !popularEl) return;
+
+  const sortedByPlays = [...ALL_TRACKS].sort((a, b) => (b.plays || 0) - (a.plays || 0));
+  popularEl.innerHTML = '';
+  sortedByPlays.forEach(t => popularEl.appendChild(createTrackElement(t)));
+
+  const played = JSON.parse(localStorage.getItem('hostor_stats_tracks') || '[]');
+  const likedArtists = new Set();
+  ALL_TRACKS.forEach(t => {
+    if (favoriteSlugs.has(t.slug) || played.includes(t.slug)) {
+      likedArtists.add(t.artistId);
+    }
+  });
+
+  let recs = ALL_TRACKS.filter(t => likedArtists.has(t.artistId));
+  if (!recs.length) recs = sortedByPlays;
+  recs = [...recs].sort((a, b) => (b.plays || 0) - (a.plays || 0));
+
+  forYouEl.innerHTML = '';
+  recs.forEach(t => forYouEl.appendChild(createTrackElement(t)));
+
+  updateFavButtons();
+}
+
+function renderPopularArtists() {
+  const container = document.getElementById('home-top-artists');
+  if (!container) return;
+  container.innerHTML = '';
+
+  const artistsMap = new Map();
+
+  document.querySelectorAll('#artists-grid .artist-circle').forEach(el => {
+    const id = el.dataset.artistId;
+    if (!id) return;
+    artistsMap.set(id, {
+      id,
+      name: el.querySelector('.artist-circle-name')?.textContent || id,
+      img: el.querySelector('img')?.getAttribute('src') || ''
+    });
+  });
+
+  const list = [...artistsMap.values()].map(a => ({
+    ...a,
+    plays: getArtistPlays(a.id)
+  })).sort((a, b) => b.plays - a.plays);
+
+  list.forEach(a => {
+    const btn = document.createElement('button');
+    btn.className = 'artist-circle';
+    btn.dataset.artistId = a.id;
+    btn.innerHTML = `
+      <img src="${a.img}" alt="${a.name}">
+      <span class="artist-circle-name">${a.name}</span>
+      <span class="artist-circle-sub">${formatNumber(a.plays)}</span>
+    `;
+    container.appendChild(btn);
+  });
+}
+
+/* ============================================================
+   РАДИО (просто в блоке на главной, без шторок)
+   ============================================================ */
+const DEFAULT_STATIONS = [
+  { name: 'Рекорд (пример ссылки)', url: 'https://radio.example.com/stream.mp3' }
+];
+let radioStations = [];
+
+async function loadRadioStations() {
+  const local = JSON.parse(localStorage.getItem('hostor_radio') || '[]');
+  radioStations = [...DEFAULT_STATIONS, ...local];
+
+  try {
+    const { data } = await sb.from('radio_stations').select('name, stream_url').eq('is_active', true);
+    if (Array.isArray(data) && data.length) {
+      radioStations = data.map(r => ({ name: r.name, url: r.stream_url }));
+    }
+  } catch (_) {}
+
+  renderRadioList();
+}
+
+function renderRadioList() {
+  const container = document.getElementById('home-radio-list');
+  if (!container) return;
+  container.innerHTML = '';
+
+  radioStations.forEach(st => {
+    const btn = document.createElement('button');
+    btn.className = 'radio-item';
+    btn.type = 'button';
+    if (isRadioMode && currentRadio?.url === st.url) btn.classList.add('is-playing');
+    btn.innerHTML = `<span>${st.name}</span><span>▶ LIVE</span>`;
+    btn.addEventListener('click', () => playRadio(st));
+    container.appendChild(btn);
+  });
+}
+
+function playRadio(station) {
+  if (!station?.url) return;
+  isRadioMode = true;
+  currentRadio = station;
+  currentTrack = null;
+  currentTrackSlug = null;
+
+  audio.src = station.url;
+  audio.play().catch(() => {});
+
+  player.classList.add('is-visible', 'is-radio-mode');
+  nameEl.textContent = station.name;
+  nameBigEl.textContent = station.name;
+  artistEl.textContent = 'Радио · LIVE';
+  artistBigEl.textContent = 'Радио · LIVE';
+  coverEl.src = 'hostor.jfif';
+  coverBigEl.src = 'hostor.jfif';
+
+  fill.style.width = '0%';
+  timeCur.textContent = 'LIVE';
+  timeDur.textContent = '';
+
+  renderLyrics([]);
+  renderRadioList();
+}
+
+document.getElementById('radio-add-form')?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = document.getElementById('radio-custom-name').value.trim();
+  const url  = document.getElementById('radio-custom-url').value.trim();
+  if (!name || !url) return;
+
+  const local = JSON.parse(localStorage.getItem('hostor_radio') || '[]');
+  local.push({ name, url });
+  localStorage.setItem('hostor_radio', JSON.stringify(local));
+  radioStations.push({ name, url });
+  renderRadioList();
+  e.target.reset();
+});
 
 /* ============================================================
    СТАТИСТИКА ПРОФИЛЯ
@@ -224,26 +495,18 @@ function updateProfileStats() {
 
   if (tEl) tEl.textContent = played.length;
   if (mEl) mEl.textContent = Math.floor(secs / 60);
-  if (lEl) lEl.textContent = getTotalMonthlyListeners();
-}
+  if (lEl) lEl.textContent = formatNumber(getTotalPlays());
 
-function registerPlayedTrack() {
-  if (!currentTrack) return;
-  const id = getTrackListenerKey(currentTrack);
-  const played = JSON.parse(localStorage.getItem('hostor_stats_tracks') || '[]');
-  if (!played.includes(id)) {
-    played.push(id);
-    localStorage.setItem('hostor_stats_tracks', JSON.stringify(played));
-  }
+  renderFavoritesList();
 }
 
 document.getElementById('profile-reset')?.addEventListener('click', () => {
-  if (!confirm('Сбросить всю статистику и прослушивания?')) return;
-  Object.keys(localStorage)
-    .filter(k => k.startsWith('hostor_'))
-    .forEach(k => localStorage.removeItem(k));
-  updateAllListenerUIs();
+  if (!confirm('Сбросить локальную статистику?')) return;
+  ['hostor_stats_tracks', 'hostor_stats_seconds', 'hostor_favorites'].forEach(k => localStorage.removeItem(k));
+  favoriteSlugs.clear();
+  updateFavButtons();
   updateProfileStats();
+  renderHomeSections();
 });
 
 /* ============================================================
@@ -267,38 +530,73 @@ const formRegister  = document.getElementById('form-register');
 const loginError    = document.getElementById('login-error');
 const regError      = document.getElementById('reg-error');
 
+const artistCtaCard = document.getElementById('artist-cta-card');
+const goArtistBtn   = document.getElementById('go-my-artist-btn');
+
 let currentUser = null;
 
 function getUserFromSession(session) {
-  if (!session || !session.user) return null;
+  if (!session?.user) return null;
   const u = session.user;
   return {
     id: u.id,
-    name: (u.user_metadata && u.user_metadata.name) ? u.user_metadata.name : 'Пользователь',
+    name: u.user_metadata?.name || 'Пользователь',
     email: u.email
   };
 }
 
-function applyAuthUI() {
+async function checkIsArtist(userId) {
+  if (!userId) return null;
+  try {
+    const { data } = await sb
+      .from('artists')
+      .select('slug, name')
+      .eq('user_id', userId)
+      .maybeSingle();
+    return data || null;
+  } catch (_) {
+    return null;
+  }
+}
+
+async function applyAuthUI() {
   if (currentUser) {
     authCard.hidden = true;
     profileCard.hidden = false;
     profileStats.hidden = false;
+    artistCtaCard.hidden = false;
 
     profileNameEl.textContent = currentUser.name;
     profileSubEl.textContent = currentUser.email;
 
     sidebarName.textContent = currentUser.name;
     sidebarSub.textContent = 'Аккаунт hostor';
+
+    const artist = await checkIsArtist(currentUser.id);
+    if (artist) {
+      goArtistBtn.hidden = false;
+      goArtistBtn.dataset.slug = artist.slug;
+    } else {
+      goArtistBtn.hidden = true;
+    }
   } else {
     authCard.hidden = false;
     profileCard.hidden = true;
     profileStats.hidden = true;
+    artistCtaCard.hidden = true;
 
     sidebarName.textContent = 'Гость';
     sidebarSub.textContent = 'Войти в аккаунт';
   }
+  updateProfileStats();
 }
+
+goArtistBtn?.addEventListener('click', () => {
+  const slug = goArtistBtn.dataset.slug;
+  if (!slug) return;
+  switchView('artists');
+  showArtistDetail(slug);
+});
 
 function switchAuthTab(tab) {
   const isLogin = tab === 'login';
@@ -316,7 +614,6 @@ tabRegister?.addEventListener('click', () => switchAuthTab('register'));
 formLogin?.addEventListener('submit', async (e) => {
   e.preventDefault();
   loginError.textContent = '';
-
   const email = document.getElementById('login-email').value.trim();
   const password = document.getElementById('login-password').value;
 
@@ -324,7 +621,7 @@ formLogin?.addEventListener('submit', async (e) => {
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
     if (error) throw error;
     currentUser = getUserFromSession(data.session);
-    applyAuthUI();
+    await applyAuthUI();
     formLogin.reset();
   } catch (err) {
     loginError.textContent = err.message || 'Ошибка входа';
@@ -334,7 +631,6 @@ formLogin?.addEventListener('submit', async (e) => {
 formRegister?.addEventListener('submit', async (e) => {
   e.preventDefault();
   regError.textContent = '';
-
   const name = document.getElementById('reg-name').value.trim();
   const email = document.getElementById('reg-email').value.trim();
   const password = document.getElementById('reg-password').value;
@@ -349,7 +645,7 @@ formRegister?.addEventListener('submit', async (e) => {
 
     if (data.session) {
       currentUser = getUserFromSession(data.session);
-      applyAuthUI();
+      await applyAuthUI();
       formRegister.reset();
     } else {
       regError.textContent = 'Аккаунт создан. Подтверди почту или войди.';
@@ -362,7 +658,7 @@ formRegister?.addEventListener('submit', async (e) => {
 logoutBtn?.addEventListener('click', async () => {
   await sb.auth.signOut();
   currentUser = null;
-  applyAuthUI();
+  await applyAuthUI();
 });
 
 sidebarChip?.addEventListener('click', () => switchView('profile'));
@@ -370,11 +666,12 @@ sidebarChip?.addEventListener('click', () => switchView('profile'));
 async function initAuth() {
   const { data } = await sb.auth.getSession();
   currentUser = getUserFromSession(data.session);
-  applyAuthUI();
+  await applyAuthUI();
 
-  sb.auth.onAuthStateChange((_event, session) => {
+  sb.auth.onAuthStateChange(async (_event, session) => {
     currentUser = getUserFromSession(session);
-    applyAuthUI();
+    await applyAuthUI();
+    loadFavorites();
   });
 }
 
@@ -412,7 +709,6 @@ function parseLRC(text) {
 
 function renderLyrics(lines) {
   lyricsScroll.innerHTML = '';
-
   if (!lines.length) {
     const p = document.createElement('p');
     p.className = 'lyric-empty';
@@ -420,13 +716,13 @@ function renderLyrics(lines) {
     lyricsScroll.appendChild(p);
     return;
   }
-
   lines.forEach((line) => {
     const p = document.createElement('p');
     p.className = 'lyric-line';
     p.textContent = line.text || '…';
     p.addEventListener('click', (e) => {
       e.stopPropagation();
+      if (isRadioMode) return;
       audio.currentTime = line.time;
       if (audio.paused) audio.play();
     });
@@ -438,30 +734,21 @@ function scrollToLine(idx) {
   const lineEls = lyricsScroll.querySelectorAll('.lyric-line');
   const el = lineEls[idx];
   if (!el) return;
-
   const containerRect = lyricsScroll.getBoundingClientRect();
-  const elRect        = el.getBoundingClientRect();
+  const elRect = el.getBoundingClientRect();
   const offset = elRect.top - containerRect.top;
-  const target =
-    lyricsScroll.scrollTop +
-    offset -
-    lyricsScroll.clientHeight / 2 +
-    el.clientHeight / 2;
-
+  const target = lyricsScroll.scrollTop + offset - lyricsScroll.clientHeight / 2 + el.clientHeight / 2;
   lyricsScroll.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
 }
 
 function updateLyricState() {
-  if (!currentLyrics.length) return;
-
+  if (!currentLyrics.length || isRadioMode) return;
   const t = audio.currentTime;
   let active = -1;
-
   for (let i = 0; i < currentLyrics.length; i++) {
     if (currentLyrics[i].time <= t) active = i;
     else break;
   }
-
   if (active === lastActiveLine) return;
   lastActiveLine = active;
 
@@ -471,35 +758,39 @@ function updateLyricState() {
     el.classList.toggle('is-past', active >= 0 && i < active);
   });
 
-  if (player.classList.contains('is-expanded') && active >= 0) {
-    scrollToLine(active);
-  }
+  if (player.classList.contains('is-expanded') && active >= 0) scrollToLine(active);
 }
 
 /* ============================================================
    ЗАГРУЗКА ТРЕКА
    ============================================================ */
-function loadTrack(el, autoplay = true) {
-  const { src, title, artist, cover, lyrics: lyricsId } = el.dataset;
+function loadTrack(track, autoplay = true) {
+  isRadioMode = false;
+  currentRadio = null;
+  player.classList.remove('is-radio-mode');
 
-  currentTrack = el;
-  audio.src = src;
+  currentTrack = track;
+  currentTrackSlug = track.slug;
+  currentPlayCounted = false;
 
-  nameEl.textContent      = title || 'Без названия';
-  nameBigEl.textContent   = title || 'Без названия';
-  artistEl.textContent    = artist || '';
-  artistBigEl.textContent = artist || '';
+  audio.src = track.src;
 
-  if (cover) {
-    coverEl.src    = cover;
-    coverBigEl.src = cover;
+  nameEl.textContent = track.title;
+  nameBigEl.textContent = track.title;
+  artistEl.textContent = track.artist;
+  artistBigEl.textContent = track.artist;
+
+  if (track.cover) {
+    coverEl.src = track.cover;
+    coverBigEl.src = track.cover;
   }
 
-  const srcId = getTrackSrc(el);
-  tracks.forEach(t => t.classList.toggle('is-active', getTrackSrc(t) === srcId));
+  document.querySelectorAll('.track').forEach(t =>
+    t.classList.toggle('is-active', t.dataset.trackSlug === track.slug)
+  );
 
-  const lyrEl = lyricsId ? document.getElementById(lyricsId) : null;
-  currentLyrics  = lyrEl ? parseLRC(lyrEl.textContent) : [];
+  const lyrEl = track.lyricsId ? document.getElementById(track.lyricsId) : null;
+  currentLyrics = lyrEl ? parseLRC(lyrEl.textContent) : [];
   lastActiveLine = -1;
   renderLyrics(currentLyrics);
   lyricsScroll.scrollTop = 0;
@@ -513,21 +804,20 @@ function loadTrack(el, autoplay = true) {
   }
 }
 
-/* ============================================================
-   ВЗАИМОДЕЙСТВИЕ
-   ============================================================ */
-tracks.forEach(el => {
-  el.addEventListener('click', () => {
-    if (currentTrack && getTrackSrc(currentTrack) === getTrackSrc(el)) {
-      if (audio.paused) {
-        audio.play();
-      } else {
-        audio.pause();
-      }
-    } else {
-      loadTrack(el);
-    }
-  });
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('.track');
+  if (!el) return;
+  if (e.target.closest('.track-fav')) return;
+
+  const slug = el.dataset.trackSlug;
+  const track = getTrackBySlug(slug);
+  if (!track) return;
+
+  if (currentTrack && currentTrack.slug === track.slug && !isRadioMode) {
+    audio.paused ? audio.play() : audio.pause();
+  } else {
+    loadTrack(track);
+  }
 });
 
 playBtns.forEach(btn => {
@@ -539,12 +829,8 @@ playBtns.forEach(btn => {
 });
 
 function toggleExpand(force) {
-  const next = typeof force === 'boolean'
-    ? force
-    : !player.classList.contains('is-expanded');
-
+  const next = typeof force === 'boolean' ? force : !player.classList.contains('is-expanded');
   player.classList.toggle('is-expanded', next);
-
   if (next && lastActiveLine >= 0) {
     requestAnimationFrame(() => scrollToLine(lastActiveLine));
   }
@@ -558,19 +844,19 @@ lyricsToggle.addEventListener('click', (e) => {
 
 bar.addEventListener('click', (e) => {
   e.stopPropagation();
-  if (!audio.duration) return;
+  if (isRadioMode || !audio.duration) return;
   const rect = bar.getBoundingClientRect();
   const ratio = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
   audio.currentTime = ratio * audio.duration;
 });
 
 document.getElementById('home-play-btn')?.addEventListener('click', () => {
-  const firstTrack = document.querySelector('.artist-detail .track');
-  if (!firstTrack) return;
-  if (currentTrack && getTrackSrc(currentTrack) === getTrackSrc(firstTrack)) {
+  const first = ALL_TRACKS.find(t => t.artistId === 'basta') || ALL_TRACKS[0];
+  if (!first) return;
+  if (currentTrack?.slug === first.slug && !isRadioMode) {
     if (audio.paused) audio.play();
   } else {
-    loadTrack(firstTrack);
+    loadTrack(first);
   }
 });
 
@@ -579,9 +865,6 @@ document.getElementById('home-play-btn')?.addEventListener('click', () => {
    ============================================================ */
 audio.addEventListener('playing', () => {
   setPlayIcons(true);
-  scheduleListenCount();
-  registerPlayedTrack();
-
   if (!secondCounter) {
     secondCounter = setInterval(() => {
       const s = parseInt(localStorage.getItem('hostor_stats_seconds') || '0', 10);
@@ -590,11 +873,15 @@ audio.addEventListener('playing', () => {
   }
 });
 
-audio.addEventListener('play', () => setPlayIcons(true));
+audio.addEventListener('play', () => {
+  setPlayIcons(true);
+  if (!isRadioMode && audio.currentTime < 1) {
+    currentPlayCounted = false;
+  }
+});
 
 audio.addEventListener('pause', () => {
   setPlayIcons(false);
-  cancelListenCount();
   if (secondCounter) {
     clearInterval(secondCounter);
     secondCounter = null;
@@ -603,7 +890,6 @@ audio.addEventListener('pause', () => {
 
 audio.addEventListener('ended', () => {
   setPlayIcons(false);
-  cancelListenCount();
   if (secondCounter) {
     clearInterval(secondCounter);
     secondCounter = null;
@@ -613,21 +899,44 @@ audio.addEventListener('ended', () => {
 });
 
 audio.addEventListener('timeupdate', () => {
-  const pct = audio.duration
-    ? (audio.currentTime / audio.duration) * 100
-    : 0;
+  if (isRadioMode) {
+    timeCur.textContent = 'LIVE';
+    timeDur.textContent = '';
+    return;
+  }
+
+  const pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
   fill.style.width = pct + '%';
   timeCur.textContent = fmt(audio.currentTime);
   updateLyricState();
+
+  if (
+    currentTrack &&
+    !currentPlayCounted &&
+    isFinite(audio.duration) &&
+    audio.duration > 10 &&
+    audio.currentTime / audio.duration >= FULL_LISTEN_RATIO
+  ) {
+    currentPlayCounted = true;
+    recordFullPlay(currentTrack);
+    updateProfileStats();
+  }
 });
 
 audio.addEventListener('loadedmetadata', () => {
+  if (isRadioMode) return;
   timeDur.textContent = fmt(audio.duration);
 });
 
 /* ============================================================
    СТАРТ
    ============================================================ */
-updateAllListenerUIs();
+collectTracksFromDOM();
+updateAllPlaysUI();
 updateProfileStats();
+renderHomeSections();
+renderPopularArtists();
+loadRadioStations();
+loadFavorites();
+loadPlaysFromSupabase();
 initAuth();
