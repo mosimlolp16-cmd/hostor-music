@@ -1,4 +1,11 @@
 /* ============================================================
+   SUPABASE
+   ============================================================ */
+const SUPABASE_URL      = 'https://kgfgupvzqqlbcblophyz.supabase.co/rest/v1/';
+const SUPABASE_ANON_KEY = 'sb_publishable_JLT0q8awwB2RqS7MMhY98A_c_lM0RzV';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+/* ============================================================
    DOM
    ============================================================ */
 const audio        = document.getElementById('mu-game');
@@ -60,6 +67,8 @@ document.querySelectorAll('[data-nav]').forEach(btn => {
 function showArtistGrid() {
   artistsGrid?.classList.remove('is-hidden');
   artistDetails.forEach(d => d.classList.remove('is-open'));
+  const artistsHeader = document.querySelector('.view[data-view="artists"] .view-header');
+  if (artistsHeader) artistsHeader.style.display = '';
 }
 
 function showArtistDetail(artistId) {
@@ -67,6 +76,8 @@ function showArtistDetail(artistId) {
   artistDetails.forEach(d => {
     d.classList.toggle('is-open', d.dataset.artistPage === artistId);
   });
+  const artistsHeader = document.querySelector('.view[data-view="artists"] .view-header');
+  if (artistsHeader) artistsHeader.style.display = 'none';
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -234,6 +245,138 @@ document.getElementById('profile-reset')?.addEventListener('click', () => {
   updateAllListenerUIs();
   updateProfileStats();
 });
+
+/* ============================================================
+   АВТОРИЗАЦИЯ (Supabase)
+   ============================================================ */
+const authCard      = document.getElementById('auth-card');
+const profileCard   = document.getElementById('profile-card');
+const profileStats  = document.getElementById('profile-stats');
+const profileNameEl = document.getElementById('profile-name');
+const profileSubEl  = document.getElementById('profile-sub');
+const logoutBtn     = document.getElementById('logout-btn');
+
+const sidebarChip   = document.getElementById('sidebar-user-chip');
+const sidebarName   = document.getElementById('sidebar-user-name');
+const sidebarSub    = document.getElementById('sidebar-user-sub');
+
+const tabLogin      = document.getElementById('tab-login');
+const tabRegister   = document.getElementById('tab-register');
+const formLogin     = document.getElementById('form-login');
+const formRegister  = document.getElementById('form-register');
+const loginError    = document.getElementById('login-error');
+const regError      = document.getElementById('reg-error');
+
+let currentUser = null;
+
+function getUserFromSession(session) {
+  if (!session || !session.user) return null;
+  const u = session.user;
+  return {
+    id: u.id,
+    name: (u.user_metadata && u.user_metadata.name) ? u.user_metadata.name : 'Пользователь',
+    email: u.email
+  };
+}
+
+function applyAuthUI() {
+  if (currentUser) {
+    authCard.hidden = true;
+    profileCard.hidden = false;
+    profileStats.hidden = false;
+
+    profileNameEl.textContent = currentUser.name;
+    profileSubEl.textContent = currentUser.email;
+
+    sidebarName.textContent = currentUser.name;
+    sidebarSub.textContent = 'Аккаунт hostor';
+  } else {
+    authCard.hidden = false;
+    profileCard.hidden = true;
+    profileStats.hidden = true;
+
+    sidebarName.textContent = 'Гость';
+    sidebarSub.textContent = 'Войти в аккаунт';
+  }
+}
+
+function switchAuthTab(tab) {
+  const isLogin = tab === 'login';
+  tabLogin.classList.toggle('is-active', isLogin);
+  tabRegister.classList.toggle('is-active', !isLogin);
+  formLogin.hidden = !isLogin;
+  formRegister.hidden = isLogin;
+  loginError.textContent = '';
+  regError.textContent = '';
+}
+
+tabLogin?.addEventListener('click', () => switchAuthTab('login'));
+tabRegister?.addEventListener('click', () => switchAuthTab('register'));
+
+formLogin?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  loginError.textContent = '';
+
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+
+  try {
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    currentUser = getUserFromSession(data.session);
+    applyAuthUI();
+    formLogin.reset();
+  } catch (err) {
+    loginError.textContent = err.message || 'Ошибка входа';
+  }
+});
+
+formRegister?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  regError.textContent = '';
+
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const password = document.getElementById('reg-password').value;
+
+  try {
+    const { data, error } = await sb.auth.signUp({
+      email,
+      password,
+      options: { data: { name } }
+    });
+    if (error) throw error;
+
+    if (data.session) {
+      currentUser = getUserFromSession(data.session);
+      applyAuthUI();
+      formRegister.reset();
+    } else {
+      regError.textContent = 'Аккаунт создан. Проверь почту или войди.';
+    }
+  } catch (err) {
+    regError.textContent = err.message || 'Ошибка регистрации';
+  }
+});
+
+logoutBtn?.addEventListener('click', async () => {
+  await sb.auth.signOut();
+  currentUser = null;
+  applyAuthUI();
+});
+
+sidebarChip?.addEventListener('click', () => switchView('profile'));
+
+async function initAuth() {
+  const { data } = await sb.auth.getSession();
+  currentUser = getUserFromSession(data.session);
+  applyAuthUI();
+
+  sb.auth.onAuthStateChange((_event, session) => {
+    currentUser = getUserFromSession(session);
+    applyAuthUI();
+  });
+}
 
 /* ============================================================
    УТИЛИТЫ
@@ -487,3 +630,4 @@ audio.addEventListener('loadedmetadata', () => {
    ============================================================ */
 updateAllListenerUIs();
 updateProfileStats();
+initAuth();
