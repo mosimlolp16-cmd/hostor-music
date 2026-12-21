@@ -151,19 +151,25 @@
         <h1 class="view-title">Артисты</h1>
       </header>
 
-      <div class="artists-grid" id="artists-grid">
-        <button class="artist-circle" data-artist-id="basta">
-          <img src="баста.png" alt="Баста">
-          <span class="artist-circle-name">Баста</span>
-          <span class="artist-circle-sub" data-listeners-short-for="basta">0</span>
-        </button>
+         <div class="artists-grid" id="artists-grid">
+      <button class="artist-circle" data-artist-id="basta">
+        <img src="баста.png" alt="Баста">
+        <span class="artist-circle-name">Баста</span>
+        <span class="artist-circle-sub" data-listeners-short-for="basta">0</span>
+      </button>
 
-        <button class="artist-circle" data-artist-id="ruki-vverh">
-          <img src="руки вверх.png" alt="Руки Вверх">
-          <span class="artist-circle-name">Руки Вверх</span>
-          <span class="artist-circle-sub" data-listeners-short-for="ruki-vverh">0</span>
-        </button>
-      </div>
+      <button class="artist-circle" data-artist-id="ruki-vverh">
+        <img src="руки вверх.png" alt="Руки Вверх">
+        <span class="artist-circle-name">Руки Вверх</span>
+        <span class="artist-circle-sub" data-listeners-short-for="ruki-vverh">0</span>
+      </button>
+
+      <button class="artist-circle" data-artist-id="naggano">
+        <img src="naggano.png" alt="Наггано">
+        <span class="artist-circle-name">Наггано</span>
+        <span class="artist-circle-sub" data-listeners-short-for="naggano">0</span>
+      </button>
+    </div>
 
       <!-- Страница артиста: Баста -->
       <div class="artist-detail" data-artist-page="basta">
@@ -270,6 +276,48 @@
           </div>
         </section>
       </div>
+
+      <div class="artist-detail" data-artist-page="naggano">
+      <button class="artist-back">← Все артисты</button>
+
+      <header class="artist-header">
+        <img src="naggano.png" alt="Наггано" class="after">
+        <div class="artist-meta">
+          <span class="artist-badge">Исполнитель</span>
+          <h1 class="name-artist">НАГГАНО</h1>
+          <p class="opisanie" data-listeners-for="naggano">
+            Прослушиваний за месяц: 0
+          </p>
+        </div>
+      </header>
+
+      <section class="prot">
+        <div class="prot-head">
+          <span class="col-num">#</span>
+          <span class="col-title">Название</span>
+        </div>
+
+        <div class="track-list">
+          <div class="track"
+               data-track-slug="naggano-track-1"
+               data-artist-id="naggano"
+               data-src="Наггано - Трек.mp3"
+               data-title="Название трека"
+               data-artist="Наггано"
+               data-cover="naggano-cover.png"
+               data-lyrics="lyrics-4">
+            <span class="track-num">01</span>
+            <img class="track-cover" src="naggano-cover.png" alt="">
+            <div class="track-info">
+              <p class="track-name">Название трека</p>
+              <p class="track-artist">Наггано</p>
+            </div>
+            <button class="track-fav" type="button" title="В любимые">♡</button>
+            <span class="track-play">▶</span>
+          </div>
+        </div>
+      </section>
+    </div>
     </section>
 
     <!-- ===== ПРОФИЛЬ ===== -->
