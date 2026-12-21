@@ -1797,3 +1797,26 @@ body {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* Запрет выделения текста почти везде */
+body {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+/* Разрешаем ввод и выделение в полях форм */
+input, textarea, [contenteditable] {
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
+  user-select: text;
+}
+
+/* Запрет перетаскивания картинок */
+img {
+  -webkit-user-drag: none;
+  user-drag: none;
+  pointer-events: auto;
+}
