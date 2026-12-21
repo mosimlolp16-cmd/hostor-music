@@ -6,7 +6,7 @@
   <title>hostor</title>
   <link rel="icon" type="image/jpeg" href="hostor.jfif">
   <link rel="apple-touch-icon" href="hostor.jfif">
-  <link rel="stylesheet" href="styli.css?v=11">
+  <link rel="stylesheet" href="styli.css?v=12">
 </head>
 <body>
 
@@ -93,19 +93,16 @@
         <h1 class="view-title">Что будем слушать?</h1>
       </header>
 
-      <div class="home-hero">
+      <!-- Динамический ТОП МЕСЯЦА (без кнопок) -->
+      <div class="home-hero" id="home-hero" role="button" tabindex="0">
         <div class="home-hero-text">
           <span class="artist-badge">Топ месяца</span>
-          <h2 class="home-hero-name">Баста</h2>
-          <p class="home-hero-desc" data-listeners-for="basta">
+          <h2 class="home-hero-name" id="hero-artist-name">Баста</h2>
+          <p class="home-hero-desc" id="hero-artist-plays" data-listeners-for="basta">
             Прослушиваний за месяц: 0
           </p>
-          <div class="home-hero-actions">
-            <button class="btn-primary" id="home-play-btn">▶ Слушать</button>
-            <button class="btn-ghost" data-nav="artists">Все артисты</button>
-          </div>
         </div>
-        <img src="баста.png" alt="Баста" class="home-hero-img">
+        <img src="баста.png" alt="Баста" class="home-hero-img" id="hero-artist-img">
       </div>
 
       <h2 class="section-title">Для вас</h2>
@@ -166,7 +163,7 @@
 
         <button class="artist-circle" data-artist-id="naggano">
           <img src="naggano.png" alt="Наггано">
-          <span class="artist-circle-name">Ноггано</span>
+          <span class="artist-circle-name">Наггано</span>
           <span class="artist-circle-sub" data-listeners-short-for="naggano">0</span>
         </button>
       </div>
@@ -207,7 +204,6 @@
                 <p class="track-name">Моя игра</p>
                 <p class="track-artist">Баста</p>
               </div>
-              <button class="track-pl-btn" type="button" title="В плейлист">+</button>
               <button class="track-fav" type="button" title="В любимые">♡</button>
               <span class="track-play">▶</span>
             </div>
@@ -226,7 +222,6 @@
                 <p class="track-name">Сансара</p>
                 <p class="track-artist">Баста</p>
               </div>
-              <button class="track-pl-btn" type="button" title="В плейлист">+</button>
               <button class="track-fav" type="button" title="В любимые">♡</button>
               <span class="track-play">▶</span>
             </div>
@@ -270,7 +265,6 @@
                 <p class="track-name">Крошка моя</p>
                 <p class="track-artist">Руки Вверх</p>
               </div>
-              <button class="track-pl-btn" type="button" title="В плейлист">+</button>
               <button class="track-fav" type="button" title="В любимые">♡</button>
               <span class="track-play">▶</span>
             </div>
@@ -279,7 +273,27 @@
       </div>
 
       <!-- Страница артиста: Наггано -->
-            <div class="track-list" id="artist-tracks-naggano">
+      <div class="artist-detail" data-artist-page="naggano">
+        <button class="artist-back">← Все артисты</button>
+
+        <header class="artist-header">
+          <img src="naggano.png" alt="Наггано" class="after">
+          <div class="artist-meta">
+            <span class="artist-badge">Исполнитель</span>
+            <h1 class="name-artist">НАГГАНО</h1>
+            <p class="opisanie" data-listeners-for="naggano">
+              Прослушиваний за месяц: 0
+            </p>
+          </div>
+        </header>
+
+        <section class="prot">
+          <div class="prot-head">
+            <span class="col-num">#</span>
+            <span class="col-title">Название</span>
+          </div>
+
+          <div class="track-list" id="artist-tracks-naggano">
             <div class="track"
                  data-track-slug="naggano-granta"
                  data-artist-id="naggano"
@@ -294,7 +308,6 @@
                 <p class="track-name">Дети капитана Гранта</p>
                 <p class="track-artist">Наггано</p>
               </div>
-              <button class="track-pl-btn" type="button" title="В плейлист">+</button>
               <button class="track-fav" type="button" title="В любимые">♡</button>
               <span class="track-play">▶</span>
             </div>
@@ -313,7 +326,6 @@
                 <p class="track-name">Чи-чи Га-га (Лакшери 2016)</p>
                 <p class="track-artist">Наггано</p>
               </div>
-              <button class="track-pl-btn" type="button" title="В плейлист">+</button>
               <button class="track-fav" type="button" title="В любимые">♡</button>
               <span class="track-play">▶</span>
             </div>
@@ -332,7 +344,6 @@
                 <p class="track-name">Птицы</p>
                 <p class="track-artist">Наггано</p>
               </div>
-              <button class="track-pl-btn" type="button" title="В плейлист">+</button>
               <button class="track-fav" type="button" title="В любимые">♡</button>
               <span class="track-play">▶</span>
             </div>
@@ -453,6 +464,8 @@
         <span class="time duration">0:00</span>
       </div>
 
+      <button id="player-pl-btn" class="icon-btn" type="button" title="В плейлист">+</button>
+
       <button id="lyrics-toggle" class="lyrics-btn" aria-label="Открыть плеер">
         <span class="lyrics-icon">⤢</span>
         <span>Развернуть</span>
@@ -487,6 +500,7 @@
         </div>
 
         <div class="fs-controls-row">
+          <button class="fs-fav-btn" id="fs-pl-btn" type="button" title="В плейлист">+</button>
           <button class="fs-fav-btn" id="fs-fav-btn" type="button" title="В любимые">♡</button>
           <button id="play-plus-big" class="play-btn big" aria-label="Воспроизвести">▶</button>
         </div>
@@ -737,7 +751,23 @@
 [00:08.00]Текст песни можно добавить здесь
 </script>
 
+<script type="text/plain" id="lyrics-5">
+[ti:Чи-чи Га-га (Лакшери 2016)]
+[ar:Наггано]
+
+[00:00.00]Наггано — Чи-чи Га-га (Лакшери 2016)
+[00:08.00]Текст песни можно добавить здесь
+</script>
+
+<script type="text/plain" id="lyrics-6">
+[ti:Птицы]
+[ar:Наггано]
+
+[00:00.00]Наггано — Птицы
+[00:08.00]Текст песни можно добавить здесь
+</script>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="script.js?v=20"></script>
+<script src="script.js?v=22"></script>
 </body>
 </html>
