@@ -6,7 +6,7 @@
   <title>hostor</title>
   <link rel="icon" type="image/jpeg" href="hostor.jfif">
   <link rel="apple-touch-icon" href="hostor.jfif">
-  <link rel="stylesheet" href="styli.css?v=9">
+  <link rel="stylesheet" href="styli.css?v=10">
 </head>
 <body>
 
@@ -390,22 +390,14 @@
           </div>
         </div>
 
-        <h2 class="section-title" style="margin-top:8px;">Плейлисты</h2>
-        <div class="playlists-wrap">
-          <div class="playlists-grid" id="playlists-grid"></div>
-          <div class="playlist-add-row">
-            <input type="text" id="new-playlist-name" placeholder="Название нового плейлиста">
-            <button type="button" class="btn-ghost" id="create-empty-playlist-btn">Создать</button>
-          </div>
-        </div>
+        <h2 class="section-title" style="margin-top:24px;">Плейлисты</h2>
+        <section class="prot" style="max-width:680px;margin:0 auto 14px;">
+          <div class="track-list" id="playlists-list"></div>
+        </section>
 
-        <!-- Кнопка hostor - ai над любимыми -->
-        <div class="ai-btn-wrap">
-          <button class="ai-open-btn" id="open-ai-btn" type="button">
-            <span class="ai-pulse"></span>
-            <span>hostor - ai</span>
-            <span class="ai-spark">✦</span>
-          </button>
+        <div class="playlist-add-row" style="max-width:680px;margin:0 auto 26px;">
+          <input type="text" id="new-playlist-name" placeholder="Название нового плейлиста">
+          <button type="button" class="btn-ghost" id="create-empty-playlist-btn">Создать</button>
         </div>
 
         <h2 class="section-title" style="margin-top:10px;">Любимые треки</h2>
@@ -497,39 +489,31 @@
   </div>
 </div>
 
-<!-- ================= HOSTOR AI ЧАТ ================= -->
-<div class="ai-modal" id="ai-modal" aria-hidden="true">
-  <div class="ai-modal-backdrop" id="ai-modal-backdrop"></div>
+<!-- ================= ПОЛНОЭКРАННЫЙ ПЛЕЙЛИСТ ================= -->
+<div class="playlist-screen" id="playlist-screen" hidden>
+  <div class="playlist-screen-top">
+    <button class="playlist-back-btn" id="playlist-back-btn" type="button">← Назад</button>
+    <button class="playlist-del-btn" id="playlist-del-btn" type="button">Удалить плейлист</button>
+  </div>
 
-  <div class="ai-chat">
-    <div class="ai-chat-header">
-      <div class="ai-chat-brand">
-        <span class="ai-pulse"></span>
-        <div>
-          <div class="ai-chat-title">hostor - ai</div>
-          <div class="ai-chat-sub">Поиск по настроению, тексту и плейлистам</div>
-        </div>
-      </div>
-      <button class="ai-close-btn" id="ai-close-btn" type="button">✕</button>
-    </div>
-
-    <div class="ai-messages" id="ai-messages">
-      <div class="ai-msg ai-msg-bot">
-        Привет! Опиши настроение или текст песни — я найду трек на сайте. Могу собрать плейлист из твоих любимых треков.
+  <div class="playlist-screen-content">
+    <div class="playlist-hero">
+      <img id="pl-screen-cover" src="hostor.jfif" alt="">
+      <div class="playlist-hero-info">
+        <span class="artist-badge">Плейлист</span>
+        <h2 id="pl-screen-title">Название плейлиста</h2>
+        <p id="pl-screen-meta">0 треков</p>
+        <button class="btn-primary" id="pl-screen-play-all" type="button">▶ Слушать всё</button>
       </div>
     </div>
 
-    <div class="ai-quick-prompts">
-      <button type="button" class="ai-chip" data-prompt="Подбери трек под грустное ностальгическое настроение">Грустное / ностальгия</button>
-      <button type="button" class="ai-chip" data-prompt="Собери плейлист из моих любимых треков">Плейлист из любимых</button>
-      <button type="button" class="ai-chip" data-prompt="Что послушать для драйва и энергии?">Для драйва</button>
-      <button type="button" class="ai-chip" data-prompt="Найди песню про игру, судьбу или дорогу по тексту">Поиск по смыслу</button>
-    </div>
-
-    <form class="ai-input-row" id="ai-form">
-      <input type="text" id="ai-input" placeholder="Напиши запрос hostor - ai..." autocomplete="off" required>
-      <button type="submit" class="ai-send-btn" id="ai-send-btn" aria-label="Отправить">➤</button>
-    </form>
+    <section class="prot" style="margin-top:24px;">
+      <div class="prot-head">
+        <span class="col-num">#</span>
+        <span class="col-title">Треки</span>
+      </div>
+      <div class="track-list" id="pl-screen-tracks"></div>
+    </section>
   </div>
 </div>
 
@@ -736,6 +720,6 @@
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="script.js?v=17"></script>
+<script src="script.js?v=18"></script>
 </body>
 </html>
