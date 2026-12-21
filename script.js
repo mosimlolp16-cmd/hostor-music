@@ -76,12 +76,7 @@ function showArtistDetail(artistId) {
 
 document.addEventListener('click', (e) => {
   const circle = e.target.closest('.artist-circle');
-  if (circle) {
-    if (circle.closest('#home-top-artists')) {
-      switchView('artists');
-    }
-    showArtistDetail(circle.dataset.artistId);
-  }
+  if (circle) showArtistDetail(circle.dataset.artistId);
   const back = e.target.closest('.artist-back');
   if (back) showArtistGrid();
 });
@@ -157,16 +152,10 @@ function formatNumber(n) {
   return String(n);
 }
 
-function updateAllPlaysUI(animateArtistId = null) {
+function updateAllPlaysUI() {
   document.querySelectorAll('[data-listeners-for]').forEach(el => {
     const artistId = el.dataset.listenersFor;
-    const count = getArtistPlays(artistId);
-    el.textContent = `Прослушиваний за месяц: ${formatNumber(count)}`;
-    if (animateArtistId && artistId === animateArtistId) {
-      el.classList.remove('is-bump');
-      void el.offsetWidth;
-      el.classList.add('is-bump');
-    }
+    el.textContent = `Прослушиваний за месяц: ${formatNumber(getArtistPlays(artistId))}`;
   });
 
   document.querySelectorAll('[data-listeners-short-for]').forEach(el => {
@@ -208,7 +197,6 @@ async function loadPlaysFromSupabase() {
 
     updateAllPlaysUI();
     renderHomeSections();
-    renderPopularArtists();
   } catch (err) {
     console.warn('Не удалось загрузить прослушивания:', err.message);
     updateAllPlaysUI();
@@ -219,7 +207,7 @@ async function recordFullPlay(track) {
   if (!track) return;
 
   track.plays = (track.plays || 0) + 1;
-  updateAllPlaysUI(track.artistId);
+  updateAllPlaysUI();
 
   try {
     const { data: userData } = await sb.auth.getUser();
@@ -341,7 +329,7 @@ function renderFavoritesList() {
 }
 
 /* ============================================================
-   ГЛАВНАЯ: ДЛЯ ВАС / ПОПУЛЯРНОЕ / ТОП АРТИСТОВ СВЕРХУ
+   ГЛАВНАЯ: ДЛЯ ВАС / ПОПУЛЯРНОЕ
    ============================================================ */
 function renderHomeSections() {
   const forYouEl = document.getElementById('home-for-you');
@@ -368,41 +356,6 @@ function renderHomeSections() {
   recs.forEach(t => forYouEl.appendChild(createTrackElement(t)));
 
   updateFavButtons();
-}
-
-function renderPopularArtists() {
-  const container = document.getElementById('home-top-artists');
-  if (!container) return;
-  container.innerHTML = '';
-
-  const artistsMap = new Map();
-
-  document.querySelectorAll('#artists-grid .artist-circle').forEach(el => {
-    const id = el.dataset.artistId;
-    if (!id) return;
-    artistsMap.set(id, {
-      id,
-      name: el.querySelector('.artist-circle-name')?.textContent || id,
-      img: el.querySelector('img')?.getAttribute('src') || ''
-    });
-  });
-
-  const list = [...artistsMap.values()].map(a => ({
-    ...a,
-    plays: getArtistPlays(a.id)
-  })).sort((a, b) => b.plays - a.plays);
-
-  list.forEach(a => {
-    const btn = document.createElement('button');
-    btn.className = 'artist-circle';
-    btn.dataset.artistId = a.id;
-    btn.innerHTML = `
-      <img src="${a.img}" alt="${a.name}">
-      <span class="artist-circle-name">${a.name}</span>
-      <span class="artist-circle-sub">${formatNumber(a.plays)}</span>
-    `;
-    container.appendChild(btn);
-  });
 }
 
 /* ============================================================
@@ -814,7 +767,6 @@ collectTracksFromDOM();
 updateAllPlaysUI();
 updateProfileStats();
 renderHomeSections();
-renderPopularArtists();
 loadFavorites();
 loadPlaysFromSupabase();
 initAuth();
