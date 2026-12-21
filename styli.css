@@ -1634,3 +1634,54 @@ body {
     letter-spacing: -1px;
   }
 }
+
+/* Клик по баннеру Топ месяца */
+.home-hero {
+  cursor: pointer;
+}
+
+.home-hero:hover {
+  border-color: var(--border-2);
+}
+
+/* Кнопка + в плеере */
+.icon-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--border-2);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  transition: background 0.18s, transform 0.15s;
+}
+
+.icon-btn:hover {
+  background: var(--surface-2);
+}
+
+.icon-btn:active {
+  transform: scale(0.94);
+}
+
+/* На телефоне в строках треков оставляем место названию */
+@media (max-width: 860px) {
+  .track {
+    gap: 10px;
+  }
+
+  .track-play {
+    display: none;
+  }
+
+  .track-fav {
+    width: 30px;
+    height: 30px;
+    font-size: 14px;
+  }
+}
