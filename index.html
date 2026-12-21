@@ -1,599 +1,813 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>hostor</title>
-  <link rel="icon" type="image/jpeg" href="hostor.jfif">
-  <link rel="apple-touch-icon" href="hostor.jfif">
-  <link rel="stylesheet" href="styli.css?v=2">
-</head>
-<body>
+/* ---------- Переменные ---------- */
+:root {
+  --bg:         #0f0f10;
+  --surface:    rgba(255, 255, 255, 0.06);
+  --surface-2:  rgba(255, 255, 255, 0.11);
+  --border:     rgba(255, 255, 255, 0.10);
+  --border-2:   rgba(255, 255, 255, 0.16);
+  --text:       #F5F5F7;
+  --text-dim:   rgba(245, 245, 247, 0.60);
+  --text-mute:  rgba(245, 245, 247, 0.35);
+  --radius:     20px;
+  --sidebar-w:  260px;
+}
 
-<div class="app">
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+[hidden] { display: none !important; }
 
-  <!-- ================= САЙДБАР ================= -->
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-mark">
-        <img src="hostor.jfif" alt="hostor">
-      </div>
-      <span class="brand-name">hostor</span>
-    </div>
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: #0f0f10;
+  -webkit-font-smoothing: antialiased;
+}
 
-    <nav class="sidebar-nav">
-      <button class="nav-item is-active" data-view="home">
-        <span class="nav-icon">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none"
-               stroke="currentColor" stroke-width="2"
-               stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-            <polyline points="9 22 9 12 15 12 15 22"/>
-          </svg>
-        </span>
-        <span class="nav-label">Главная</span>
-      </button>
+.app { min-height: 100vh; }
 
-      <button class="nav-item" data-view="radio">
-        <span class="nav-icon">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none"
-               stroke="currentColor" stroke-width="2"
-               stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="2"/>
-            <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/>
-          </svg>
-        </span>
-        <span class="nav-label">Радио</span>
-      </button>
+/* ============================================================
+   САЙДБАР
+   ============================================================ */
+.sidebar {
+  position: fixed;
+  left: 0; top: 0; bottom: 0;
+  width: var(--sidebar-w);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 14px;
+  background: rgba(18, 18, 21, 0.98);
+  border-right: 1px solid var(--border);
+  z-index: 90;
+}
 
-      <button class="nav-item" data-view="artists">
-        <span class="nav-icon">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none"
-               stroke="currentColor" stroke-width="2"
-               stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 18V5l12-2v13"/>
-            <circle cx="6" cy="18" r="3"/>
-            <circle cx="18" cy="16" r="3"/>
-          </svg>
-        </span>
-        <span class="nav-label">Артисты</span>
-      </button>
+.brand {
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 10px 22px;
+}
 
-      <button class="nav-item" data-view="profile">
-        <span class="nav-icon">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none"
-               stroke="currentColor" stroke-width="2"
-               stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-            <circle cx="12" cy="7" r="4"/>
-          </svg>
-        </span>
-        <span class="nav-label">Профиль</span>
-      </button>
-    </nav>
+.brand-mark {
+  width: 32px; height: 32px;
+  border-radius: 10px; overflow: hidden;
+  background: #000; border: 1px solid var(--border-2);
+  flex-shrink: 0;
+}
 
-    <div class="sidebar-footer">
-      <div class="user-chip" id="sidebar-user-chip">
-        <img src="hostor.jfif" alt="Пользователь" class="user-avatar" id="sidebar-user-avatar">
-        <div class="user-info">
-          <div class="user-name" id="sidebar-user-name">Гость</div>
-          <div class="user-sub" id="sidebar-user-sub">Войти в аккаунт</div>
-        </div>
-      </div>
-    </div>
-  </aside>
+.brand-mark img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-  <!-- ================= КОНТЕНТ ================= -->
-  <main class="content">
+.brand-name { font-size: 18px; font-weight: 700; letter-spacing: -0.5px; }
 
-    <!-- ===== ГЛАВНАЯ ===== -->
-    <section class="view is-active" data-view="home">
-      <header class="view-header">
-        <p class="view-eyebrow">Добро пожаловать</p>
-        <h1 class="view-title">Что будем слушать?</h1>
-      </header>
+.sidebar-nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
 
-      <!-- Баннер топ месяца -->
-      <div class="home-hero">
-        <div class="home-hero-text">
-          <span class="artist-badge">Топ месяца</span>
-          <h2 class="home-hero-name">Баста</h2>
-          <p class="home-hero-desc" data-listeners-for="basta">
-            Прослушиваний за месяц: 0
-          </p>
-          <div class="home-hero-actions">
-            <button class="btn-primary" id="home-play-btn">▶ Слушать</button>
-            <button class="btn-ghost" data-nav="artists">Все артисты</button>
-          </div>
-        </div>
-        <img src="баста.png" alt="Баста" class="home-hero-img">
-      </div>
+.nav-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 14px;
+  font-size: 14px; font-weight: 500;
+  color: var(--text-dim);
+  background: transparent; border: none;
+  border-radius: 10px; cursor: pointer; text-align: left;
+  transition: background 0.18s, color 0.18s;
+}
+.nav-item:hover { color: var(--text); background: var(--surface); }
+.nav-item.is-active { color: var(--text); background: var(--surface-2); font-weight: 600; }
 
-      <h2 class="section-title">Для вас</h2>
-      <section class="prot">
-        <div class="track-list" id="home-for-you"></div>
-      </section>
+.nav-icon { display: grid; place-items: center; width: 20px; height: 20px; flex-shrink: 0; }
+.nav-label { flex: 1; }
 
-      <h2 class="section-title" style="margin-top:28px;">Популярное</h2>
-      <section class="prot">
-        <div class="track-list" id="home-popular"></div>
-      </section>
-    </section>
+.sidebar-footer {
+  padding-top: 12px; border-top: 1px solid var(--border); margin-top: 12px;
+}
 
-    <!-- ===== РАДИО (СКОРО) ===== -->
-    <section class="view" data-view="radio">
-      <header class="view-header">
-        <p class="view-eyebrow">Прямые эфиры</p>
-        <h1 class="view-title">Радио</h1>
-      </header>
+.user-chip {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; border-radius: 10px; cursor: pointer;
+}
+.user-chip:hover { background: var(--surface); }
 
-      <div class="coming-soon-card">
-        <div class="coming-soon-icon">
-          <svg viewBox="0 0 24 24" width="38" height="38" fill="none"
-               stroke="currentColor" stroke-width="1.8"
-               stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="2"/>
-            <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/>
-          </svg>
-        </div>
-        <span class="artist-badge">В разработке</span>
-        <h2 class="coming-soon-title">Радио скоро появится</h2>
-        <p class="coming-soon-desc">
-          Мы уже настраиваем прямые эфиры. Совсем скоро здесь можно будет
-          слушать любимые радиостанции в один клик.
-        </p>
-      </div>
-    </section>
+.user-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  object-fit: cover; display: block; flex-shrink: 0;
+  border: 1px solid var(--border);
+}
 
-    <!-- ===== АРТИСТЫ ===== -->
-    <section class="view" data-view="artists">
-      <header class="view-header">
-        <p class="view-eyebrow">Все исполнители</p>
-        <h1 class="view-title">Артисты</h1>
-      </header>
+.user-info { min-width: 0; line-height: 1.2; }
+.user-name {
+  font-size: 13px; font-weight: 600; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.user-sub { font-size: 11px; color: var(--text-mute); margin-top: 2px; }
 
-      <!-- Сетка кружков -->
-      <div class="artists-grid" id="artists-grid">
+/* ============================================================
+   КОНТЕНТ
+   ============================================================ */
+.content {
+  margin-left: var(--sidebar-w);
+  padding: 40px 40px 180px;
+  min-height: 100vh;
+}
 
-        <button class="artist-circle" data-artist-id="basta">
-          <img src="баста.png" alt="Баста">
-          <span class="artist-circle-name">Баста</span>
-          <span class="artist-circle-sub" data-listeners-short-for="basta">0</span>
-        </button>
+.view { display: none; }
+.view.is-active { display: block; }
 
-        <button class="artist-circle" data-artist-id="ruki-vverh">
-          <img src="руки вверх.png" alt="Руки Вверх">
-          <span class="artist-circle-name">Руки Вверх</span>
-          <span class="artist-circle-sub" data-listeners-short-for="ruki-vverh">0</span>
-        </button>
+.view-header { margin-bottom: 32px; }
 
-      </div>
+.view-eyebrow {
+  font-size: 12px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-mute); margin-bottom: 6px;
+}
 
-      <!-- Страница артиста: Баста -->
-      <div class="artist-detail" data-artist-page="basta">
-        <button class="artist-back">← Все артисты</button>
+.view-title {
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 800; letter-spacing: -1.5px; line-height: 1.05;
+}
 
-        <header class="artist-header">
-          <img src="баста.png" alt="Баста" class="after" id="basta">
-          <div class="artist-meta">
-            <span class="artist-badge">Исполнитель</span>
-            <h1 class="name-artist">БАСТА</h1>
-            <p class="opisanie" data-listeners-for="basta">
-              Прослушиваний за месяц: 0
-            </p>
-          </div>
-        </header>
+.view[data-view="artists"]:has(.artist-detail.is-open) .view-header { display: none; }
 
-        <section class="prot">
-          <div class="prot-head">
-            <span class="col-num">#</span>
-            <span class="col-title">Название</span>
-          </div>
+/* Главная hero */
+.home-hero {
+  display: flex; align-items: center; gap: 32px;
+  padding: 32px; margin-bottom: 44px;
+  background: #18181b;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+}
 
-          <div class="track-list" id="artist-tracks-basta">
+.home-hero-text { flex: 1; min-width: 0; }
 
-            <div class="track"
-                 data-track-slug="basta-moya-igra"
-                 data-artist-id="basta"
-                 data-src="Баста - Моя игра.mp3"
-                 data-title="Моя игра"
-                 data-artist="Баста"
-                 data-cover="моя игра .png"
-                 data-lyrics="lyrics-1">
-              <span class="track-num">01</span>
-              <img class="track-cover" src="моя игра .png" alt="">
-              <div class="track-info">
-                <p class="track-name">Моя игра</p>
-                <p class="track-artist">Баста</p>
-              </div>
-              <button class="track-fav" type="button" title="В любимые">♡</button>
-              <span class="track-play">▶</span>
-            </div>
+.home-hero-name {
+  font-size: clamp(48px, 6vw, 88px);
+  font-weight: 800; letter-spacing: -2.5px; line-height: 1;
+  margin-bottom: 14px;
+}
+.home-hero-desc { font-size: 16px; color: var(--text-dim); margin-bottom: 22px; }
+.home-hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.home-hero-img {
+  width: 240px; height: 240px; border-radius: 50%;
+  object-fit: cover; flex-shrink: 0; border: 1px solid var(--border);
+}
 
-            <div class="track"
-                 data-track-slug="basta-sansara"
-                 data-artist-id="basta"
-                 data-src="Баста - Сансара.mp3"
-                 data-title="Сансара"
-                 data-artist="Баста"
-                 data-cover="сансара.png"
-                 data-lyrics="lyrics-2">
-              <span class="track-num">02</span>
-              <img class="track-cover" src="сансара.png" alt="">
-              <div class="track-info">
-                <p class="track-name">Сансара</p>
-                <p class="track-artist">Баста</p>
-              </div>
-              <button class="track-fav" type="button" title="В любимые">♡</button>
-              <span class="track-play">▶</span>
-            </div>
+.btn-primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 22px; font-size: 14px; font-weight: 600;
+  color: #0f0f10; background: #F5F5F7;
+  border: none; border-radius: 999px; cursor: pointer;
+  transition: background 0.18s, transform 0.15s;
+}
+.btn-primary:hover { background: #fff; }
+.btn-primary:active { transform: scale(0.97); }
 
-          </div>
-        </section>
-      </div>
+.btn-ghost {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 22px; font-size: 14px; font-weight: 600;
+  color: var(--text); background: var(--surface);
+  border: 1px solid var(--border-2); border-radius: 999px; cursor: pointer;
+  transition: background 0.18s, border-color 0.18s;
+}
+.btn-ghost:hover { background: var(--surface-2); border-color: rgba(255,255,255,0.28); }
 
-      <!-- Страница артиста: Руки Вверх -->
-      <div class="artist-detail" data-artist-page="ruki-vverh">
-        <button class="artist-back">← Все артисты</button>
+.section-title {
+  font-size: 22px; font-weight: 700; margin-bottom: 16px; letter-spacing: -0.5px;
+}
 
-        <header class="artist-header">
-          <img src="руки вверх.png" alt="Руки Вверх" class="after">
-          <div class="artist-meta">
-            <span class="artist-badge">Исполнитель</span>
-            <h1 class="name-artist">РУКИ ВВЕРХ</h1>
-            <p class="opisanie" data-listeners-for="ruki-vverh">
-              Прослушиваний за месяц: 0
-            </p>
-          </div>
-        </header>
+/* Артисты */
+.artists-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 24px 18px; padding: 8px 0 24px;
+}
+.artists-grid.is-hidden { display: none; }
 
-        <section class="prot">
-          <div class="prot-head">
-            <span class="col-num">#</span>
-            <span class="col-title">Название</span>
-          </div>
+.artist-circle {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 12px; background: transparent; border: none;
+  border-radius: 20px; cursor: pointer; color: inherit;
+  transition: background 0.2s, transform 0.2s;
+}
+.artist-circle:hover { background: rgba(255,255,255,0.04); transform: translateY(-2px); }
+.artist-circle img {
+  width: 100%; aspect-ratio: 1/1; border-radius: 50%; object-fit: cover;
+  background: var(--surface); border: 1px solid var(--border);
+}
+.artist-circle-name {
+  font-size: 14px; font-weight: 600; color: var(--text);
+  max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.artist-circle-sub { font-size: 12px; color: var(--text-mute); margin-top: -4px; }
 
-          <div class="track-list" id="artist-tracks-ruki-vverh">
+.artist-detail { display: none; }
+.artist-detail.is-open { display: block; }
 
-            <div class="track"
-                 data-track-slug="ruki-vverh-kroshka"
-                 data-artist-id="ruki-vverh"
-                 data-src="Руки Вверх - Крошка моя.mp3"
-                 data-title="Крошка моя"
-                 data-artist="Руки Вверх"
-                 data-cover="крошка.png"
-                 data-lyrics="lyrics-3">
-              <span class="track-num">01</span>
-              <img class="track-cover" src="крошка.png" alt="">
-              <div class="track-info">
-                <p class="track-name">Крошка моя</p>
-                <p class="track-artist">Руки Вверх</p>
-              </div>
-              <button class="track-fav" type="button" title="В любимые">♡</button>
-              <span class="track-play">▶</span>
-            </div>
+.artist-back {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 16px; margin-bottom: 24px;
+  font-size: 13px; font-weight: 600; color: var(--text-dim);
+  background: var(--surface); border: 1px solid var(--border-2);
+  border-radius: 999px; cursor: pointer;
+}
+.artist-back:hover { background: var(--surface-2); color: var(--text); }
 
-          </div>
-        </section>
-      </div>
+.artist-header { display: flex; align-items: flex-end; gap: 40px; margin-bottom: 44px; }
+.after {
+  width: 220px; height: 220px; border-radius: 50%; object-fit: cover;
+  flex-shrink: 0; border: 1px solid var(--border);
+}
+.artist-badge {
+  display: inline-block; padding: 5px 12px; margin-bottom: 14px;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-dim); background: var(--surface); border: 1px solid var(--border);
+  border-radius: 999px;
+}
+.name-artist {
+  font-size: clamp(56px, 8vw, 120px); font-weight: 800;
+  line-height: 0.92; letter-spacing: -3px;
+}
+.opisanie {
+  margin-top: 14px; font-size: clamp(16px, 1.6vw, 24px); color: var(--text-dim);
+}
 
-    </section>
+/* Список треков */
+.prot {
+  padding: 12px; background: #161618;
+  border: 1px solid var(--border); border-radius: var(--radius);
+}
+.prot-head {
+  display: flex; gap: 16px; padding: 10px 16px 14px;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-mute); border-bottom: 1px solid var(--border);
+}
+.col-num { width: 28px; }
+.col-title { flex: 1; }
+.track-list { display: flex; flex-direction: column; }
 
-    <!-- ===== ПРОФИЛЬ ===== -->
-    <section class="view" data-view="profile">
-      <header class="view-header">
-        <p class="view-eyebrow">Личный кабинет</p>
-        <h1 class="view-title">Профиль</h1>
-      </header>
+.track {
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px 16px; border-radius: 12px; cursor: pointer;
+  transition: background 0.18s;
+}
+.track:hover { background: var(--surface); }
+.track.is-active { background: var(--surface-2); }
+.track.is-active .track-name { color: #fff; }
 
-      <div class="auth-card" id="auth-card">
-        <div class="auth-hero">
-          <img src="hostor.jfif" alt="" class="auth-hero-img">
-          <div>
-            <h2 class="auth-hero-title">Добро пожаловать в hostor</h2>
-            <p class="auth-hero-sub">Войдите, чтобы сохранять любимые треки и статистику</p>
-          </div>
-        </div>
+.track-num {
+  width: 28px; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--text-mute);
+}
+.track-cover {
+  width: 52px; height: 52px; border-radius: 8px; object-fit: cover;
+  flex-shrink: 0; background: var(--surface);
+}
+.track-info { flex: 1; min-width: 0; }
+.track-name {
+  font-size: 16px; font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.track-artist { margin-top: 2px; font-size: 13px; color: var(--text-dim); }
 
-        <div class="auth-tabs">
-          <button type="button" class="auth-tab is-active" id="tab-login">Вход</button>
-          <button type="button" class="auth-tab" id="tab-register">Регистрация</button>
-        </div>
+.track-fav {
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 1px solid var(--border); background: transparent;
+  color: var(--text-dim); cursor: pointer; font-size: 16px;
+  transition: background 0.18s, color 0.18s, border-color 0.18s;
+}
+.track-fav:hover { background: var(--surface-2); color: var(--text); }
+.track-fav.is-fav { color: #ff375f; border-color: rgba(255,55,95,0.45); background: rgba(255,55,95,0.08); }
 
-        <form class="auth-form" id="form-login">
-          <label class="auth-label">Email</label>
-          <input type="email" id="login-email" placeholder="you@example.com" required autocomplete="email">
-          <label class="auth-label">Пароль</label>
-          <input type="password" id="login-password" placeholder="••••••••" required autocomplete="current-password">
-          <button type="submit" class="btn-primary auth-submit">Войти</button>
-          <p class="auth-error" id="login-error"></p>
-        </form>
+.track-play {
+  display: grid; place-items: center;
+  width: 36px; height: 36px; font-size: 14px; color: var(--text);
+  background: var(--surface-2); border: 1px solid var(--border-2); border-radius: 50%;
+  opacity: 0; transition: opacity 0.18s, transform 0.15s;
+}
+.track:hover .track-play, .track.is-active .track-play { opacity: 1; }
 
-        <form class="auth-form" id="form-register" hidden>
-          <label class="auth-label">Имя или ник</label>
-          <input type="text" id="reg-name" placeholder="Как вас показывать" required autocomplete="nickname">
-          <label class="auth-label">Email</label>
-          <input type="email" id="reg-email" placeholder="you@example.com" required autocomplete="email">
-          <label class="auth-label">Пароль</label>
-          <input type="password" id="reg-password" placeholder="Минимум 6 символов" required minlength="6" autocomplete="new-password">
-          <button type="submit" class="btn-primary auth-submit">Создать аккаунт</button>
-          <p class="auth-error" id="reg-error"></p>
-        </form>
-      </div>
+.empty-note { padding: 16px; font-size: 14px; color: var(--text-mute); }
 
-      <!-- Профиль вошедшего -->
-      <div class="profile-card" id="profile-card" hidden>
-        <img src="hostor.jfif" alt="Пользователь" class="profile-avatar">
-        <div class="profile-info">
-          <h2 class="profile-name" id="profile-name">Пользователь</h2>
-          <p class="profile-sub" id="profile-sub">Бесплатный план</p>
-        </div>
-        <button class="btn-ghost" id="logout-btn" type="button">Выйти</button>
-      </div>
+/* Радио — скоро */
+.coming-soon-card {
+  max-width: 560px; padding: 42px 32px; text-align: center;
+  background: #18181b; border: 1px solid var(--border); border-radius: 24px;
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+}
+.coming-soon-icon {
+  width: 78px; height: 78px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(255,255,255,0.06); border: 1px solid var(--border-2);
+  color: var(--text); margin-bottom: 4px;
+}
+.coming-soon-title { font-size: clamp(24px, 3vw, 32px); font-weight: 800; letter-spacing: -0.8px; }
+.coming-soon-desc { font-size: 15px; line-height: 1.5; color: var(--text-dim); max-width: 420px; }
 
-      <!-- Статистика + любимые -->
-      <div id="profile-stats" hidden>
-        <div class="stats-grid">
-          <div class="stat-card">
-            <span class="stat-label">Прослушано треков</span>
-            <span class="stat-value" id="stat-tracks">0</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-label">Минут прослушано</span>
-            <span class="stat-value" id="stat-minutes">0</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-label">Прослушиваний на платформе</span>
-            <span class="stat-value" id="stat-listeners">0</span>
-          </div>
-        </div>
+/* Профиль / Авторизация + центрирование */
+.auth-card {
+  max-width: 440px; padding: 26px; margin: 0 auto 24px;
+  background: #18181b; border: 1px solid var(--border-2); border-radius: 24px;
+}
+.auth-hero { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+.auth-hero-img {
+  width: 52px; height: 52px; border-radius: 16px; object-fit: cover;
+  border: 1px solid var(--border); background: #000; flex-shrink: 0;
+}
+.auth-hero-title { font-size: 17px; font-weight: 700; letter-spacing: -0.3px; }
+.auth-hero-sub { margin-top: 3px; font-size: 12px; color: var(--text-dim); }
 
-        <h2 class="section-title" style="margin-top:24px;">Любимые треки</h2>
-        <section class="prot">
-          <div class="track-list" id="favorites-list"></div>
-        </section>
+.auth-tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+.auth-tab {
+  flex: 1; padding: 10px; border-radius: 12px; border: 1px solid var(--border);
+  background: transparent; color: var(--text-dim); cursor: pointer;
+  font-weight: 600; font-size: 14px; transition: background 0.18s, color 0.18s;
+}
+.auth-tab.is-active { background: var(--surface-2); color: var(--text); border-color: var(--border-2); }
 
-        <button class="btn-ghost profile-reset" id="profile-reset" style="margin-top:18px;">
-          Сбросить локальную статистику
-        </button>
-      </div>
-    </section>
+.auth-form { display: flex; flex-direction: column; gap: 10px; }
+.auth-label { font-size: 12px; font-weight: 600; color: var(--text-dim); margin-top: 4px; }
+.auth-form input {
+  width: 100%; padding: 12px 14px; border-radius: 12px;
+  border: 1px solid var(--border); background: rgba(255,255,255,0.04);
+  color: var(--text); font-size: 14px; outline: none;
+}
+.auth-form input:focus { border-color: rgba(255,255,255,0.38); }
+.auth-submit { margin-top: 8px; width: 100%; }
+.auth-error { min-height: 18px; font-size: 13px; color: #ff6b6b; }
 
-  </main>
-</div>
+.profile-card {
+  display: flex; align-items: center; gap: 20px;
+  padding: 24px; margin: 0 auto 20px; max-width: 680px;
+  background: #18181b; border: 1px solid var(--border); border-radius: 24px;
+}
+.profile-avatar {
+  width: 84px; height: 84px; border-radius: 50%; object-fit: cover;
+  border: 2px solid rgba(255,255,255,0.2); flex-shrink: 0;
+}
+.profile-name { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+.profile-sub { margin-top: 4px; font-size: 14px; color: var(--text-dim); }
+.profile-card .btn-ghost { margin-left: auto; }
 
-<!-- ================= НИЖНИЙ ПЛЕЕР ================= -->
-<div class="player" id="player">
-  <div class="player-bar" id="player-bar">
+.stats-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 16px; margin: 0 auto 24px; max-width: 680px;
+}
+.stat-card {
+  display: flex; flex-direction: column; gap: 8px; padding: 20px;
+  background: #161618; border: 1px solid var(--border); border-radius: 16px;
+}
+.stat-label {
+  font-size: 12px; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--text-mute);
+}
+.stat-value { font-size: 34px; font-weight: 800; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
 
-    <div class="player-track" id="player-bar-track">
-      <img id="aidi" src="" alt="">
-      <div class="player-meta">
-        <p id="name-audio">Выберите трек</p>
-        <p class="player-artist" id="artist-audio">Баста</p>
-      </div>
-    </div>
+.view[data-view="profile"] .view-header { text-align: center; }
+.view[data-view="profile"] #profile-stats { max-width: 680px; margin: 0 auto; }
+.view[data-view="profile"] .profile-reset { display: flex; margin: 18px auto 0; }
+.view[data-view="profile"] .section-title { text-align: center; }
 
-    <div class="player-controls">
-      <button id="play-plus" class="play-btn" aria-label="Воспроизвести">▶</button>
+/* ============================================================
+   ПЛЕЕР (компактный + полноэкранный)
+   ============================================================ */
+.player {
+  position: fixed;
+  left: calc(var(--sidebar-w) + 16px);
+  right: 16px;
+  bottom: 16px;
+  transform: translateY(220%);
+  opacity: 0;
+  pointer-events: none;
+  background: rgba(22, 22, 25, 0.96);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  box-shadow: 0 12px 48px rgba(0,0,0,0.6);
+  z-index: 1000;
+  overflow: hidden;
+  transition: transform 0.45s cubic-bezier(0.22,1,0.36,1), opacity 0.3s;
+}
+.player.is-visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
 
-      <div class="player-progress">
-        <span class="time current">0:00</span>
-        <div class="one-audio"><div class="one-audio-fill"></div></div>
-        <span class="time duration">0:00</span>
-      </div>
+.player-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 24px; min-height: 84px; padding: 12px 22px; cursor: pointer;
+}
+.player-track { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 0 1 280px; }
+#aidi {
+  width: 56px; height: 56px; border-radius: 12px; object-fit: cover;
+  flex-shrink: 0; background: var(--surface); border: 1px solid var(--border);
+}
+.player-meta { min-width: 0; }
+#name-audio {
+  font-size: 15px; font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.player-artist { margin-top: 2px; font-size: 13px; color: var(--text-dim); }
 
-      <button id="lyrics-toggle" class="lyrics-btn" aria-label="Текст песни">
-        <span class="lyrics-icon">≡</span>
-        <span>Текст</span>
-        <span class="chev">▲</span>
-      </button>
-    </div>
+.player-controls {
+  display: flex; align-items: center; gap: 16px;
+  flex: 1; min-width: 0; justify-content: flex-end;
+}
+.play-btn {
+  flex-shrink: 0; width: 48px; height: 48px;
+  display: grid; place-items: center; font-size: 18px;
+  color: #0f0f10; background: #F5F5F7;
+  border: none; border-radius: 50%; cursor: pointer;
+}
+.play-btn.big { width: 64px; height: 64px; font-size: 24px; }
 
-  </div>
+.player-progress {
+  display: flex; align-items: center; gap: 10px;
+  flex: 1; min-width: 140px; max-width: 520px;
+}
+.time {
+  font-size: 12px; font-variant-numeric: tabular-nums;
+  color: var(--text-dim); width: 38px; flex-shrink: 0;
+}
+.time.current { text-align: right; }
+.time.duration { text-align: left; }
 
-  <div class="player-expand" id="player-expand">
-    <div class="expand-grid">
-      <div class="expand-left">
-        <div class="expand-cover-wrap">
-          <img id="aidi-big" src="" alt="">
-        </div>
-        <div class="expand-info">
-          <p id="name-audio-big">—</p>
-          <p class="expand-artist" id="artist-audio-big">Баста</p>
-        </div>
-        <button id="play-plus-big" class="play-btn big" aria-label="Воспроизвести">▶</button>
-      </div>
+.one-audio {
+  position: relative; flex: 1; height: 6px;
+  border-radius: 999px; background: rgba(255,255,255,0.14);
+  cursor: pointer; overflow: hidden;
+}
+.one-audio-fill {
+  position: absolute; inset: 0 auto 0 0; width: 0%;
+  background: #F5F5F7; border-radius: inherit;
+  transition: width 0.12s linear;
+}
 
-      <div class="expand-right">
-        <div class="lyrics-top">
-          <span>Текст песни</span>
-          <span class="lyrics-hint">клик по строке — перейти к моменту</span>
-        </div>
-        <div class="lyrics-scroll" id="lyrics-scroll"></div>
-      </div>
-    </div>
-  </div>
-</div>
+.lyrics-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 14px; font-size: 13px; font-weight: 600;
+  color: var(--text); background: var(--surface);
+  border: 1px solid var(--border-2); border-radius: 999px; cursor: pointer;
+}
+.lyrics-icon { font-size: 15px; line-height: 1; }
 
-<audio id="mu-game" preload="metadata"></audio>
+/* ---------- ПОЛНОЭКРАННЫЙ РЕЖИМ ---------- */
+.player.is-expanded {
+  inset: 0;
+  left: 0; right: 0; top: 0; bottom: 0;
+  width: 100vw;
+  height: 100vh;
+  transform: none;
+  border-radius: 0;
+  border: none;
+  background: #0b0b0d;
+  box-shadow: none;
+  z-index: 2000;
+  opacity: 1;
+  pointer-events: auto;
+}
 
-<script type="text/plain" id="lyrics-1">
-[ti:Моя игра]
-[ar:Баста]
-[al:Баста 1]
-[length:04:30]
+.player.is-expanded .player-bar {
+  display: none;
+}
 
-[00:05.02]Моя игра, 98, Баста, Баста здесь
-[00:10.32]Два, два нуля, шесть, ха-ха
-[00:15.94]Моя игра
-[00:19.20]Она мне принадлежит и таким же, как и я
-[00:22.28]Моя игра, моя игра
-[00:24.37]Она мне принадлежит и таким же, как и я
-[00:27.76]Моя игра, моя игра
-[00:30.11]Здесь правила одни, и цель одна (цель одна)
-[00:33.13]Моя игра, моя игра
-[00:35.35]Она мне принадлежит и таким же, как и я
-[00:38.76]Моя игра, моя игра
-[00:40.90]Здесь правила одни, и цель одна (цель одна)
-[00:43.78]Со мною всё нормально, ну и что, что кровь из носа?
-[00:46.61]Со мною всё нормально, просто я стал очень взрослым
-[00:49.29]Со мной всё хорошо, просто я забыл, как дышать
-[00:52.07]Я начал игру, но забыл, как играть
-[00:54.55]Всё нормально, просто стало вдруг темно
-[00:57.50]На Юге стало холодно, на Севере — тепло
-[01:00.29]Остался я один, сам по себе, сам за себя
-[01:02.84]Остался только Бог, который смотрит на меня
-[01:05.71]Я много раз ошибался, делал что-то не так
-[01:08.67]Но я вставал и делал следующий шаг
-[01:10.80]Я верил людям, которым верить нельзя
-[01:13.67]Они пользовались этим, но, поверьте мне, зря
-[01:16.29]Были люди, да, на которых мог я опереться
-[01:19.94]С чистым сердцем помогали мне они
-[01:22.51]Но мои враги хотели смерти для меня
-[01:24.62]Но я разбил их планы, ведь это моя игра
-[01:27.89]Моя игра, моя игра
-[01:29.91]Она мне принадлежит и таким же, как и я
-[01:33.33]Моя игра, моя игра
-[01:35.41]Здесь правила одни, и цель одна (цель одна)
-[01:38.63]Моя игра, моя игра
-[01:40.75]Она мне принадлежит и таким же, как и я
-[01:44.10]Моя игра, моя игра
-[01:46.22]Здесь правила одни, и цель одна (цель одна)
-[01:49.63]Улицы несут в себе боль и разочарование
-[01:52.46]Минуты страха, минуты отчаяния
-[01:55.12]Люди от боли без Бога сходят с ума
-[01:57.47]Но кто-то скажет равнодушно: "Такова судьба"
-[02:00.30]Кто-то, играя в игру, забывает о правилах
-[02:02.10]И поздно понимает, что фортуна его оставила
-[02:05.65]Кто-то правила игры подстраивает под себя
-[02:08.78]Чтобы победителем быть всегда
-[02:11.30]В игры играют дяди с большими пушками
-[02:14.06]Связываться с ними — это не игрушки
-[02:16.45]На мушке окажешься ты в один миг
-[02:19.05]Чик-чик-пау — выстрел, останется лишь крик
-[02:21.95]В игры играют дома — там, где тепло
-[02:24.84]Играют в шашки, в шахматы, в домино, но
-[02:27.78]Я играю в игру, она моя
-[02:30.15]Она мне принадлежит и таким же, как и я
-[02:33.22]Моя игра, моя игра
-[02:35.37]Она мне принадлежит и таким же, как и я
-[02:38.53]Моя игра, моя игра
-[02:40.93]Здесь правила одни, и цель одна (цель одна)
-[02:44.15]Моя игра, моя игра
-[02:46.26]Она мне принадлежит и таким же, как и я
-[02:49.48]Моя игра, моя игра
-[02:51.90]Здесь правила одни, и цель одна (цель одна)
-[02:55.48]Если хочешь играть, играй
-[03:00.93]Если хочешь летать, лети
-[03:06.22]Жизнь — это тоже игра
-[03:10.59]Если ты упал, встань и иди
-[03:19.69]Моя игра, моя игра
-[03:21.68]Она мне принадлежит и таким же, как и я
-[03:24.76]Моя игра, моя игра
-[03:26.87]Здесь правила одни, и цель одна
-[03:30.05]Моя игра, моя игра
-[03:32.16]Она мне принадлежит и таким же, как и я
-[03:35.37]Моя игра, моя игра
-[03:37.48]Здесь правила одни, и цель одна
-[03:40.66]Моя игра, моя игра
-[03:42.77]Она мне принадлежит и таким же, как и я
-[03:45.98]Моя игра, моя игра
-[03:48.09]Здесь правила одни, и цель одна
-[03:51.27]Моя игра, моя игра
-[03:53.38]Она мне принадлежит и таким же, как и я
-[03:56.59]Моя игра, моя игра
-[03:58.70]Здесь правила одни, и цель одна
-[04:01.88]Моя игра, моя игра
-[04:03.99]Она мне принадлежит и таким же, как и я
-[04:07.20]Моя игра, моя игра
-[04:09.31]Здесь правила одни, и цель одна
-</script>
+/* Разворачиваемая часть по умолчанию скрыта */
+.player-expand {
+  position: relative;
+  display: none;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+}
 
-<script type="text/plain" id="lyrics-2">
-[ti:Сансара]
-[ar:Баста]
-[al:Сансара]
-[length:04:30]
+.player.is-expanded .player-expand {
+  display: flex;
+}
 
-[00:26.00]Делай вопреки, делай от руки.
-[00:28.00]Мир переверни, небо опрокинь.
-[00:38.00]В каждом наброске, в каждом черновике -
-[00:41.30]Учитель продолжается в своем ученике.
-[00:51.00]Всю мою жизнь я иду ко дну.
-[00:53.00]Всю мою жизнь я искал любовь, чтобы любить одну.
-[01:03.00]Они сказали: «Нас поздно спасать и поздно лечить»...
-[01:07.00]Плевать, ведь наши дети будут лучше, чем мы;
-[01:12.00]Лучше, чем мы… Лучше, чем мы…
-[01:18.00]Когда меня не станет — я буду петь голосами
-[01:26.00]Моих детей и голосами их детей.
-[01:30.00]Нас просто меняют местами.
-[01:34.00]Таков закон Сансары, круговорот людей.
-[01:41.00]Ой, мама…
-[01:44.00]Когда меня не станет — я буду петь голосами
-[01:51.00]Моих детей и голосами их детей.
-[01:56.00]Нас просто меняют местами.
-[02:00.00]Таков закон Сансары, круговорот людей.
-[02:06.00]Ой, мама…
-[02:08.00]Нас не стереть, мы живем назло.
-[02:12.00]Пусть не везет, но мы свое возьмём.
-[02:20.00]Это небо вместо сцены, здесь все верх ногами.
-[02:23.00]И эти звёзды в темноте — тобой зажженный фонарь, эй!
-[02:33.00]Тысяча меня до меня, и после меня будет.
-[02:37.00]Тысяча меня и в тысячах не меня, тысяча меня.
-[02:46.00]И мы снова вдребезги, и нас не починить.
-[02:50.00]Плевать, ведь наши дети будут лучше, чем мы.
-[02:58.00]Лучше, чем мы… Лучше, чем мы…
-[03:01.00]Когда меня не станет — я буду петь голосами
-[03:08.00]Моих детей и голосами их детей.
-[03:13.00]Нас просто меняют местами.
-[03:16.00]Таков закон Сансары, круговорот людей.
-[03:23.00]Ой, мама…
-[03:26.00]Когда меня не станет — я буду петь голосами
-[03:34.00]Моих детей и голосами их детей.
-[03:38.00]Нас просто меняют местами.
-[03:42.00]Таков закон Сансары, круговорот людей.
-[03:49.00]Ой, мама…
-[03:54.00]Когда меня не станет — я буду петь голосами.
-[04:03.00]Моих детей и голосами их детей.
-[04:07.00]Нас просто меняют местами.
-[04:11.00]Таков закон Сансары, круговорот людей.
-[04:17.00]О-о-ой, мама…
-[04:20.00]Когда меня не станет — я буду петь голосами
-[04:28.00]Моих детей и голосами их детей…
-</script>
+/* Размытый фон под цвета обложки */
+.fs-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: #0b0b0d;
+}
 
-<script type="text/plain" id="lyrics-3">
-[ti:Крошка моя]
-[ar:Руки Вверх!]
-[al:Сделай погромче]
-[length:04:11]
+.fs-backdrop-img {
+  position: absolute;
+  inset: -60px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(72px) saturate(1.8) brightness(0.45);
+  transform: scale(1.25);
+  opacity: 0.95;
+  transition: background-image 0.5s ease;
+}
 
-[00:01.93]Крошка моя, я по тебе скучаю
-[00:05.11]Я от тебя письма не получаю
-[00:08.33]Ты далеко и даже не скучала
-[00:11.52]Но я вернусь, вернусь, чтоб ты узнала
-[00:14.72]Что я далеко, я по тебе скучаю
-[00:18.21]Я от тебя письма не получаю
-[00:21.67]Ты далеко и даже не скучаешь
-[00:24.85]Но я вернусь, вернусь, и ты узнаешь
-[00:29.64]Что я далеко от тебя
-[00:41.35]Ты обещала написать, обещала рассказать
-[00:45.07]Как живёшь, как тебе там сложно
-[00:47.99]Ты обещала долго ждать, и страдать
-[00:50.92]И сгорать от любви, но это невозможно
-[00:54.65]Нет, нет ни строчки от тебя, ни словечка от тебя
-[00:58.64]Зря поверил я твоим признаньям
-[01:01.28]Да, может, это было зря, может, это было зря
-[01:05.01]Ты скажи, что ж за наказанье?
-[01:07.68]Крошка моя, я по тебе скучаю
-[01:11.13]Я от тебя письма не получаю
-[01:14.61]Ты далеко и даже не скучаешь
-[01:17.78]Но я вернусь, вернусь, и ты узнаешь
-[01:22.57]Что я далеко от тебя
-</script>
+.fs-backdrop-tint {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 30% 30%, var(--fs-c1, #4f46e5) 0%, transparent 65%),
+              radial-gradient(circle at 75% 70%, var(--fs-c2, #be185d) 0%, transparent 65%);
+  mix-blend-mode: screen;
+  opacity: 0.32;
+  transition: opacity 0.4s ease;
+}
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="script.js?v=11"></script>
-</body>
-</html>
+.fs-backdrop-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg,
+    rgba(0,0,0,0.42) 0%,
+    rgba(0,0,0,0.18) 40%,
+    rgba(0,0,0,0.68) 100%);
+}
+
+.fs-topbar {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 32px 10px;
+  flex-shrink: 0;
+}
+
+.fs-close-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 18px;
+  font-size: 14px; font-weight: 600;
+  color: var(--text);
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 999px;
+  backdrop-filter: blur(16px);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.fs-close-btn:hover { background: rgba(255,255,255,0.18); }
+
+.fs-topbar-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.55);
+}
+
+/* Сетка разворота */
+.expand-grid {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(320px, 44%) 1fr;
+  gap: 40px;
+  padding: 12px 48px 48px;
+  align-items: center;
+}
+
+/* ЛЕВАЯ КОЛОНКА */
+.expand-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  min-width: 0;
+}
+
+.fs-cover-wrap {
+  width: min(360px, 34vh, 82%);
+  aspect-ratio: 1 / 1;
+  border-radius: 26px;
+  overflow: hidden;
+  box-shadow:
+    0 30px 80px rgba(0,0,0,0.65),
+    0 0 0 1px rgba(255,255,255,0.14);
+  flex-shrink: 0;
+}
+
+#aidi-big {
+  width: 100%; height: 100%;
+  object-fit: cover; display: block;
+  border-radius: inherit;
+}
+
+.expand-info {
+  text-align: center;
+  min-width: 0;
+  width: 100%;
+}
+
+#name-audio-big {
+  font-size: clamp(22px, 2.6vw, 34px);
+  font-weight: 800;
+  letter-spacing: -0.8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.expand-artist {
+  margin-top: 6px;
+  font-size: clamp(15px, 1.6vw, 20px);
+  color: rgba(255,255,255,0.68);
+}
+
+.fs-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+}
+
+.fs-fav-btn {
+  width: 54px; height: 54px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(14px);
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+  transition: background 0.18s, transform 0.15s, color 0.18s, border-color 0.18s;
+}
+.fs-fav-btn:hover { background: rgba(255,255,255,0.16); }
+.fs-fav-btn:active { transform: scale(0.94); }
+.fs-fav-btn.is-fav {
+  color: #ff375f;
+  border-color: rgba(255,55,95,0.55);
+  background: rgba(255,55,95,0.14);
+}
+
+.fs-progress-row {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.fs-time {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255,255,255,0.65);
+  width: 38px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.fs-bar {
+  position: relative;
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.20);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.fs-bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  background: #fff;
+  border-radius: inherit;
+  transition: width 0.1s linear;
+}
+
+/* ПРАВАЯ КОЛОНКА — ЧИСТЫЙ ТЕКСТ */
+.expand-right {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  border: none;
+  overflow: hidden;
+  mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 82%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 82%, transparent 100%);
+}
+
+.lyrics-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18vh 12px 22vh;
+  scroll-behavior: smooth;
+  background: transparent;
+  scrollbar-width: none;
+}
+.lyrics-scroll::-webkit-scrollbar { display: none; }
+
+/* Строки текста — БЕЗ ФОНА, крупные, летящие */
+.lyric-line {
+  padding: 10px 0;
+  margin: 6px 0;
+  font-size: clamp(22px, 3.1vw, 42px);
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -0.5px;
+  color: rgba(255,255,255,0.24);
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  transform-origin: left center;
+  transition: color 0.25s ease, opacity 0.25s ease, transform 0.3s ease;
+  cursor: pointer;
+  user-select: none;
+}
+
+.lyric-line.is-past {
+  color: rgba(255,255,255,0.16);
+}
+
+.lyric-line.is-active {
+  color: rgba(255,255,255,0.32);
+  transform: scale(1.03);
+  text-shadow: 0 4px 30px rgba(0,0,0,0.45);
+}
+
+/* Побуквенная / пословная караоке-подсветка */
+.k-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.k-char {
+  display: inline-block;
+  color: rgba(255,255,255,0.26);
+  transition: color 0.12s ease, text-shadow 0.12s ease, opacity 0.12s ease;
+}
+
+.lyric-line.is-active .k-char.is-lit {
+  color: #ffffff;
+  text-shadow: 0 0 24px rgba(255,255,255,0.55);
+}
+
+.lyric-line.is-past .k-char.is-lit {
+  color: rgba(255,255,255,0.34);
+  text-shadow: none;
+}
+
+.lyric-empty {
+  padding: 20px 0;
+  font-size: 22px;
+  color: rgba(255,255,255,0.35);
+  background: transparent;
+}
+
+/* ============================================================
+   АДАПТИВ
+   ============================================================ */
+@media (max-width: 860px) {
+  .sidebar {
+    left: 0; right: 0; top: auto; bottom: 0; width: auto; height: 64px;
+    flex-direction: row; padding: 0;
+    border-right: none; border-top: 1px solid var(--border); z-index: 95;
+  }
+  .brand, .sidebar-footer { display: none; }
+  .sidebar-nav { flex-direction: row; flex: 1; gap: 0; }
+  .nav-item {
+    flex: 1; justify-content: center; flex-direction: column;
+    gap: 4px; padding: 8px; font-size: 10px; border-radius: 0;
+  }
+  .nav-item.is-active { background: transparent; color: #fff; }
+
+  .content { margin-left: 0; padding: 24px 16px 240px; }
+  .player { left: 8px; right: 8px; bottom: 76px; }
+
+  .artist-header { flex-direction: column; align-items: center; text-align: center; gap: 22px; }
+  .after { width: 160px; height: 160px; }
+  .name-artist { letter-spacing: -2px; }
+
+  .home-hero { flex-direction: column-reverse; padding: 24px; text-align: center; }
+  .home-hero-actions { justify-content: center; }
+  .home-hero-img { width: 160px; height: 160px; }
+
+  .stats-grid { grid-template-columns: 1fr; }
+  .profile-card { flex-direction: column; text-align: center; }
+  .profile-card .btn-ghost { margin: 8px 0 0; }
+
+  .player-bar { flex-direction: column; align-items: stretch; gap: 12px; padding: 14px 16px; }
+  .player-track { flex: none; width: 100%; }
+  .player-controls { width: 100%; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+  .player-progress { order: 3; flex-basis: 100%; max-width: none; }
+  .lyrics-btn { margin-left: auto; }
+
+  /* Мобильный полноэкранный плеер */
+  .fs-topbar { padding: 14px 16px 6px; }
+  .expand-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    gap: 16px;
+    padding: 6px 18px 22px;
+    align-items: stretch;
+  }
+  .expand-left { gap: 12px; }
+  .fs-cover-wrap { width: min(180px, 30vh); border-radius: 20px; }
+  #name-audio-big { font-size: 22px; }
+  .expand-artist { font-size: 14px; margin-top: 3px; }
+  .play-btn.big { width: 56px; height: 56px; font-size: 21px; }
+  .fs-fav-btn { width: 48px; height: 48px; font-size: 19px; }
+  .expand-right { min-height: 0; }
+  .lyrics-scroll { padding: 10vh 4px 14vh; }
+  .lyric-line { font-size: clamp(20px, 6vw, 28px); padding: 6px 0; }
+}
