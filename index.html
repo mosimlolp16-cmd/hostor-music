@@ -6,7 +6,7 @@
   <title>hostor</title>
   <link rel="icon" type="image/jpeg" href="hostor.jfif">
   <link rel="apple-touch-icon" href="hostor.jfif">
-  <link rel="stylesheet" href="styli.css?v=8">
+  <link rel="stylesheet" href="styli.css?v=9">
 </head>
 <body>
 
@@ -151,25 +151,25 @@
         <h1 class="view-title">Артисты</h1>
       </header>
 
-         <div class="artists-grid" id="artists-grid">
-      <button class="artist-circle" data-artist-id="basta">
-        <img src="баста.png" alt="Баста">
-        <span class="artist-circle-name">Баста</span>
-        <span class="artist-circle-sub" data-listeners-short-for="basta">0</span>
-      </button>
+      <div class="artists-grid" id="artists-grid">
+        <button class="artist-circle" data-artist-id="basta">
+          <img src="баста.png" alt="Баста">
+          <span class="artist-circle-name">Баста</span>
+          <span class="artist-circle-sub" data-listeners-short-for="basta">0</span>
+        </button>
 
-      <button class="artist-circle" data-artist-id="ruki-vverh">
-        <img src="руки вверх.png" alt="Руки Вверх">
-        <span class="artist-circle-name">Руки Вверх</span>
-        <span class="artist-circle-sub" data-listeners-short-for="ruki-vverh">0</span>
-      </button>
+        <button class="artist-circle" data-artist-id="ruki-vverh">
+          <img src="руки вверх.png" alt="Руки Вверх">
+          <span class="artist-circle-name">Руки Вверх</span>
+          <span class="artist-circle-sub" data-listeners-short-for="ruki-vverh">0</span>
+        </button>
 
-      <button class="artist-circle" data-artist-id="naggano">
-        <img src="naggano.png" alt="Наггано">
-        <span class="artist-circle-name">Наггано</span>
-        <span class="artist-circle-sub" data-listeners-short-for="naggano">0</span>
-      </button>
-    </div>
+        <button class="artist-circle" data-artist-id="naggano">
+          <img src="naggano.png" alt="Наггано">
+          <span class="artist-circle-name">Наггано</span>
+          <span class="artist-circle-sub" data-listeners-short-for="naggano">0</span>
+        </button>
+      </div>
 
       <!-- Страница артиста: Баста -->
       <div class="artist-detail" data-artist-page="basta">
@@ -193,7 +193,6 @@
           </div>
 
           <div class="track-list" id="artist-tracks-basta">
-
             <div class="track"
                  data-track-slug="basta-moya-igra"
                  data-artist-id="basta"
@@ -208,6 +207,7 @@
                 <p class="track-name">Моя игра</p>
                 <p class="track-artist">Баста</p>
               </div>
+              <button class="track-pl-btn" type="button" title="В плейлист">+</button>
               <button class="track-fav" type="button" title="В любимые">♡</button>
               <span class="track-play">▶</span>
             </div>
@@ -226,10 +226,10 @@
                 <p class="track-name">Сансара</p>
                 <p class="track-artist">Баста</p>
               </div>
+              <button class="track-pl-btn" type="button" title="В плейлист">+</button>
               <button class="track-fav" type="button" title="В любимые">♡</button>
               <span class="track-play">▶</span>
             </div>
-
           </div>
         </section>
       </div>
@@ -270,6 +270,7 @@
                 <p class="track-name">Крошка моя</p>
                 <p class="track-artist">Руки Вверх</p>
               </div>
+              <button class="track-pl-btn" type="button" title="В плейлист">+</button>
               <button class="track-fav" type="button" title="В любимые">♡</button>
               <span class="track-play">▶</span>
             </div>
@@ -277,47 +278,49 @@
         </section>
       </div>
 
+      <!-- Страница артиста: Наггано -->
       <div class="artist-detail" data-artist-page="naggano">
-      <button class="artist-back">← Все артисты</button>
+        <button class="artist-back">← Все артисты</button>
 
-      <header class="artist-header">
-        <img src="naggano.png" alt="Наггано" class="after">
-        <div class="artist-meta">
-          <span class="artist-badge">Исполнитель</span>
-          <h1 class="name-artist">НАГГАНО</h1>
-          <p class="opisanie" data-listeners-for="naggano">
-            Прослушиваний за месяц: 0
-          </p>
-        </div>
-      </header>
-
-      <section class="prot">
-        <div class="prot-head">
-          <span class="col-num">#</span>
-          <span class="col-title">Название</span>
-        </div>
-
-        <div class="track-list">
-          <div class="track"
-               data-track-slug="naggano-track-1"
-               data-artist-id="naggano"
-               data-src="Наггано - Трек.mp3"
-               data-title="Название трека"
-               data-artist="Наггано"
-               data-cover="naggano-cover.png"
-               data-lyrics="lyrics-4">
-            <span class="track-num">01</span>
-            <img class="track-cover" src="naggano-cover.png" alt="">
-            <div class="track-info">
-              <p class="track-name">Дети капитана Гранта</p>
-              <p class="track-artist">Наггано</p>
-            </div>
-            <button class="track-fav" type="button" title="В любимые">♡</button>
-            <span class="track-play">▶</span>
+        <header class="artist-header">
+          <img src="naggano.png" alt="Наггано" class="after">
+          <div class="artist-meta">
+            <span class="artist-badge">Исполнитель</span>
+            <h1 class="name-artist">НАГГАНО</h1>
+            <p class="opisanie" data-listeners-for="naggano">
+              Прослушиваний за месяц: 0
+            </p>
           </div>
-        </div>
-      </section>
-    </div>
+        </header>
+
+        <section class="prot">
+          <div class="prot-head">
+            <span class="col-num">#</span>
+            <span class="col-title">Название</span>
+          </div>
+
+          <div class="track-list" id="artist-tracks-naggano">
+            <div class="track"
+                 data-track-slug="naggano-granta"
+                 data-artist-id="naggano"
+                 data-src="naggano-granta.mp3"
+                 data-title="Дети капитана Гранта"
+                 data-artist="Наггано"
+                 data-cover="naggano-cover.png"
+                 data-lyrics="lyrics-4">
+              <span class="track-num">01</span>
+              <img class="track-cover" src="naggano-cover.png" alt="">
+              <div class="track-info">
+                <p class="track-name">Дети капитана Гранта</p>
+                <p class="track-artist">Наггано</p>
+              </div>
+              <button class="track-pl-btn" type="button" title="В плейлист">+</button>
+              <button class="track-fav" type="button" title="В любимые">♡</button>
+              <span class="track-play">▶</span>
+            </div>
+          </div>
+        </section>
+      </div>
     </section>
 
     <!-- ===== ПРОФИЛЬ ===== -->
@@ -387,7 +390,25 @@
           </div>
         </div>
 
-        <h2 class="section-title" style="margin-top:24px;">Любимые треки</h2>
+        <h2 class="section-title" style="margin-top:8px;">Плейлисты</h2>
+        <div class="playlists-wrap">
+          <div class="playlists-grid" id="playlists-grid"></div>
+          <div class="playlist-add-row">
+            <input type="text" id="new-playlist-name" placeholder="Название нового плейлиста">
+            <button type="button" class="btn-ghost" id="create-empty-playlist-btn">Создать</button>
+          </div>
+        </div>
+
+        <!-- Кнопка hostor - ai над любимыми -->
+        <div class="ai-btn-wrap">
+          <button class="ai-open-btn" id="open-ai-btn" type="button">
+            <span class="ai-pulse"></span>
+            <span>hostor - ai</span>
+            <span class="ai-spark">✦</span>
+          </button>
+        </div>
+
+        <h2 class="section-title" style="margin-top:10px;">Любимые треки</h2>
         <section class="prot">
           <div class="track-list" id="favorites-list"></div>
         </section>
@@ -430,10 +451,9 @@
   </div>
 
   <div class="player-expand" id="player-expand">
-
     <div class="fs-backdrop" aria-hidden="true">
       <div class="fs-backdrop-img" id="fs-backdrop-img"></div>
-      <div class="fs-backdrop-tint" id="fs-backdrop-tint"></div>
+      <div class="fs-backdrop-tint"></div>
       <div class="fs-backdrop-vignette"></div>
     </div>
 
@@ -446,7 +466,6 @@
     </div>
 
     <div class="expand-grid">
-
       <div class="expand-left">
         <div class="fs-cover-wrap">
           <img id="aidi-big" src="" alt="">
@@ -474,8 +493,43 @@
       <div class="expand-right">
         <div class="lyrics-scroll" id="lyrics-scroll"></div>
       </div>
-
     </div>
+  </div>
+</div>
+
+<!-- ================= HOSTOR AI ЧАТ ================= -->
+<div class="ai-modal" id="ai-modal" aria-hidden="true">
+  <div class="ai-modal-backdrop" id="ai-modal-backdrop"></div>
+
+  <div class="ai-chat">
+    <div class="ai-chat-header">
+      <div class="ai-chat-brand">
+        <span class="ai-pulse"></span>
+        <div>
+          <div class="ai-chat-title">hostor - ai</div>
+          <div class="ai-chat-sub">Поиск по настроению, тексту и плейлистам</div>
+        </div>
+      </div>
+      <button class="ai-close-btn" id="ai-close-btn" type="button">✕</button>
+    </div>
+
+    <div class="ai-messages" id="ai-messages">
+      <div class="ai-msg ai-msg-bot">
+        Привет! Опиши настроение или текст песни — я найду трек на сайте. Могу собрать плейлист из твоих любимых треков.
+      </div>
+    </div>
+
+    <div class="ai-quick-prompts">
+      <button type="button" class="ai-chip" data-prompt="Подбери трек под грустное ностальгическое настроение">Грустное / ностальгия</button>
+      <button type="button" class="ai-chip" data-prompt="Собери плейлист из моих любимых треков">Плейлист из любимых</button>
+      <button type="button" class="ai-chip" data-prompt="Что послушать для драйва и энергии?">Для драйва</button>
+      <button type="button" class="ai-chip" data-prompt="Найди песню про игру, судьбу или дорогу по тексту">Поиск по смыслу</button>
+    </div>
+
+    <form class="ai-input-row" id="ai-form">
+      <input type="text" id="ai-input" placeholder="Напиши запрос hostor - ai..." autocomplete="off" required>
+      <button type="submit" class="ai-send-btn" id="ai-send-btn" aria-label="Отправить">➤</button>
+    </form>
   </div>
 </div>
 
@@ -627,7 +681,7 @@
 </script>
 
 <script type="text/plain" id="lyrics-3">
-[ti:Крошка моя (Yuriy SeveN Lounge Remix)]
+[ti:Крошка моя]
 [ar:Руки Вверх!]
 [al:Сделай погромче]
 [length:04:11]
@@ -673,7 +727,15 @@
 [03:52.00]Что я далеко от тебя
 </script>
 
+<script type="text/plain" id="lyrics-4">
+[ti:Дети капитана Гранта]
+[ar:Наггано]
+
+[00:00.00]Наггано — Дети капитана Гранта
+[00:08.00]Текст песни можно добавить здесь
+</script>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="script.js?v=14"></script>
+<script src="script.js?v=17"></script>
 </body>
 </html>
