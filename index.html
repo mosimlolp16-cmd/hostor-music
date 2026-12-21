@@ -93,7 +93,7 @@
         <h1 class="view-title">Что будем слушать?</h1>
       </header>
 
-      <!-- Баннер топ месяца (без переходов/обрезок) -->
+      <!-- Баннер топ месяца -->
       <div class="home-hero">
         <div class="home-hero-text">
           <span class="artist-badge">Топ месяца</span>
@@ -152,7 +152,9 @@
         <h1 class="view-title">Артисты</h1>
       </header>
 
+      <!-- Сетка кружков -->
       <div class="artists-grid" id="artists-grid">
+
         <button class="artist-circle" data-artist-id="basta">
           <img src="баста.png" alt="Баста">
           <span class="artist-circle-name">Баста</span>
@@ -160,13 +162,14 @@
         </button>
 
         <button class="artist-circle" data-artist-id="ruki-vverh">
-  <img src="руки вверх.png" alt="Руки Вверх">
-  <span class="artist-circle-name">Руки Вверх</span>
-  <span class="artist-circle-sub" data-listeners-short-for="ruki-vverh">0</span>
-</button>
-        
+          <img src="руки вверх.png" alt="Руки Вверх">
+          <span class="artist-circle-name">Руки Вверх</span>
+          <span class="artist-circle-sub" data-listeners-short-for="ruki-vverh">0</span>
+        </button>
+
       </div>
 
+      <!-- Страница артиста: Баста -->
       <div class="artist-detail" data-artist-page="basta">
         <button class="artist-back">← Все артисты</button>
 
@@ -228,6 +231,52 @@
           </div>
         </section>
       </div>
+
+      <!-- Страница артиста: Руки Вверх -->
+      <div class="artist-detail" data-artist-page="ruki-vverh">
+        <button class="artist-back">← Все артисты</button>
+
+        <header class="artist-header">
+          <img src="руки вверх.png" alt="Руки Вверх" class="after">
+          <div class="artist-meta">
+            <span class="artist-badge">Исполнитель</span>
+            <h1 class="name-artist">РУКИ ВВЕРХ</h1>
+            <p class="opisanie" data-listeners-for="ruki-vverh">
+              Прослушиваний за месяц: 0
+            </p>
+          </div>
+        </header>
+
+        <section class="prot">
+          <div class="prot-head">
+            <span class="col-num">#</span>
+            <span class="col-title">Название</span>
+          </div>
+
+          <div class="track-list" id="artist-tracks-ruki-vverh">
+
+            <div class="track"
+                 data-track-slug="ruki-vverh-kroshka"
+                 data-artist-id="ruki-vverh"
+                 data-src="Руки Вверх - Крошка моя.mp3"
+                 data-title="Крошка моя"
+                 data-artist="Руки Вверх"
+                 data-cover="крошка.png"
+                 data-lyrics="lyrics-3">
+              <span class="track-num">01</span>
+              <img class="track-cover" src="крошка.png" alt="">
+              <div class="track-info">
+                <p class="track-name">Крошка моя</p>
+                <p class="track-artist">Руки Вверх</p>
+              </div>
+              <button class="track-fav" type="button" title="В любимые">♡</button>
+              <span class="track-play">▶</span>
+            </div>
+
+          </div>
+        </section>
+      </div>
+
     </section>
 
     <!-- ===== ПРОФИЛЬ ===== -->
@@ -514,7 +563,16 @@
 [04:28.00]Моих детей и голосами их детей…
 </script>
 
+<script type="text/plain" id="lyrics-3">
+[ti:Крошка моя]
+[ar:Руки Вверх]
+
+[00:00.00]Руки Вверх — Крошка моя
+[00:10.00]Текст песни скоро появится
+[00:20.00]Добавь строки с таймкодами в блок lyrics-3
+</script>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="script.js?v=10"></script>
+<script src="script.js?v=11"></script>
 </body>
 </html>
