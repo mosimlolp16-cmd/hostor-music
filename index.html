@@ -6,7 +6,7 @@
   <title>hostor</title>
   <link rel="icon" type="image/jpeg" href="hostor.jfif">
   <link rel="apple-touch-icon" href="hostor.jfif">
-  <link rel="stylesheet" href="styli.css?v=12">
+  <link rel="stylesheet" href="styli.css?v=13">
 </head>
 <body>
 
@@ -116,31 +116,22 @@
       </section>
     </section>
 
-    <!-- ===== РАДИО (СКОРО) ===== -->
+    <!-- ===== РАДИО ===== -->
     <section class="view" data-view="radio">
       <header class="view-header">
         <p class="view-eyebrow">Прямые эфиры</p>
-        <h1 class="view-title">Радио</h1>
+        <h1 class="view-title">Топ радио</h1>
       </header>
 
-      <div class="coming-soon-card">
-        <div class="coming-soon-icon">
-          <svg viewBox="0 0 24 24" width="38" height="38" fill="none"
-               stroke="currentColor" stroke-width="1.8"
-               stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="2"/>
-            <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/>
-          </svg>
-        </div>
-        <span class="artist-badge">В разработке</span>
-        <h2 class="coming-soon-title">Радио скоро появится</h2>
-        <p class="coming-soon-desc">
-          Мы уже настраиваем прямые эфиры. Совсем скоро здесь можно будет
-          слушать любимые радиостанции в один клик.
-        </p>
+      <div class="radio-top">
+        <input type="text" id="radio-search" placeholder="Поиск: русское, рок, lo-fi, джаз…">
+        <button type="button" class="btn-ghost" id="radio-search-btn">Найти</button>
       </div>
-    </section>
 
+      <div class="radio-status" id="radio-status">Загружаем станции…</div>
+
+      <div class="radio-grid" id="radio-grid"></div>
+    </section>
     <!-- ===== АРТИСТЫ ===== -->
     <section class="view" data-view="artists">
       <header class="view-header">
@@ -769,5 +760,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="script.js?v=22"></script>
+<script src="radio.js?v=1"></script>
 </body>
 </html>
