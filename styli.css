@@ -548,3 +548,29 @@ body {
   .expand-cover-wrap { width: 130px; height: 130px; }
   .expand-right { min-height: 260px; max-height: 42vh; }
 }
+
+/* Центрирование вкладки «Профиль» */
+.view[data-view="profile"] .view-header {
+  text-align: center;
+}
+
+.view[data-view="profile"] .auth-card,
+.view[data-view="profile"] .profile-card {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.view[data-view="profile"] #profile-stats {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.view[data-view="profile"] .profile-reset {
+  display: flex;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.view[data-view="profile"] .section-title {
+  text-align: center;
+}
