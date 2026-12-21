@@ -27,11 +27,18 @@ const lyricsScroll  = document.getElementById('lyrics-scroll');
 const lyricsToggle  = document.getElementById('lyrics-toggle');
 const fsCloseBtn    = document.getElementById('fs-close-btn');
 const fsFavBtn      = document.getElementById('fs-fav-btn');
+const fsPlBtn       = document.getElementById('fs-pl-btn');
+const playerPlBtn   = document.getElementById('player-pl-btn');
 const fsBar         = document.getElementById('fs-bar');
 const fsBarFill     = document.getElementById('fs-bar-fill');
 const fsTimeCur     = document.getElementById('fs-time-cur');
 const fsTimeDur     = document.getElementById('fs-time-dur');
 const fsBackdropImg = document.getElementById('fs-backdrop-img');
+
+const homeHero      = document.getElementById('home-hero');
+const heroArtistName= document.getElementById('hero-artist-name');
+const heroArtistImg = document.getElementById('hero-artist-img');
+const heroArtistPlays = document.getElementById('hero-artist-plays');
 
 const navItems      = document.querySelectorAll('.nav-item');
 const views         = document.querySelectorAll('.view');
@@ -139,7 +146,6 @@ function createTrackElement(track) {
       <p class="track-name">${track.title}</p>
       <p class="track-artist">${track.artist}</p>
     </div>
-    <button class="track-pl-btn" type="button" title="В плейлист">+</button>
     <button class="track-fav" type="button" title="В любимые">♡</button>
     <span class="track-play">▶</span>
   `;
@@ -223,6 +229,34 @@ function getTrackBySlug(slug) {
   return ALL_TRACKS.find(t => t.slug === slug) || null;
 }
 
+function getArtistMeta(artistId) {
+  const circle = document.querySelector(`.artist-circle[data-artist-id="${artistId}"]`);
+  if (!circle) return { id: artistId, name: artistId, img: '' };
+  return {
+    id: artistId,
+    name: circle.querySelector('.artist-circle-name')?.textContent?.trim() || artistId,
+    img: circle.querySelector('img')?.getAttribute('src') || ''
+  };
+}
+
+function getAllArtists() {
+  const map = new Map();
+  document.querySelectorAll('.artist-circle').forEach(el => {
+    const id = el.dataset.artistId;
+    if (!id || map.has(id)) return;
+    map.set(id, {
+      id,
+      name: el.querySelector('.artist-circle-name')?.textContent?.trim() || id,
+      img: el.querySelector('img')?.getAttribute('src') || '',
+      plays: 0
+    });
+  });
+  map.forEach(a => {
+    a.plays = getArtistPlays(a.id);
+  });
+  return [...map.values()];
+}
+
 function getArtistPlays(artistId) {
   let sum = 0;
   for (let i = 0; i < ALL_TRACKS.length; i++) {
@@ -260,7 +294,35 @@ function updateAllPlaysUI() {
 
   const statEl = document.getElementById('stat-listeners');
   if (statEl) statEl.textContent = formatNumber(getTotalPlays());
+
+  renderTopArtist();
 }
+
+function renderTopArtist() {
+  const artists = getAllArtists();
+  if (!artists.length) return;
+
+  artists.sort((a, b) => (b.plays || 0) - (a.plays || 0));
+  const top = artists[0];
+
+  if (heroArtistName) heroArtistName.textContent = top.name;
+  if (heroArtistImg && top.img) {
+    heroArtistImg.src = top.img;
+    heroArtistImg.alt = top.name;
+  }
+  if (heroArtistPlays) {
+    heroArtistPlays.dataset.listenersFor = top.id;
+    heroArtistPlays.textContent = `Прослушиваний за месяц: ${formatNumber(top.plays)}`;
+  }
+  if (homeHero) homeHero.dataset.artistId = top.id;
+}
+
+homeHero?.addEventListener('click', () => {
+  const id = homeHero.dataset.artistId;
+  if (!id) return;
+  switchView('artists');
+  showArtistDetail(id);
+});
 
 async function loadPlaysFromSupabase() {
   try {
@@ -469,6 +531,7 @@ function renderHomeSections() {
   forYouEl.appendChild(forYouFrag);
 
   updateFavButtons();
+  renderTopArtist();
 }
 
 /* ============================================================
@@ -937,16 +1000,6 @@ fsBar?.addEventListener('click', (e) => {
   audio.currentTime = ratio * audio.duration;
 });
 
-document.getElementById('home-play-btn')?.addEventListener('click', () => {
-  const first = ALL_TRACKS.find(t => t.artistId === 'basta') || ALL_TRACKS[0];
-  if (!first) return;
-  if (currentTrack?.slug === first.slug) {
-    if (audio.paused) audio.play();
-  } else {
-    loadTrack(first);
-  }
-});
-
 /* ============================================================
    АУДИО-СОБЫТИЯ
    ============================================================ */
@@ -1026,7 +1079,7 @@ audio.addEventListener('loadedmetadata', () => {
 });
 
 /* ============================================================
-   ПЛЕЙЛИСТЫ (как обычные треки + полноэкранный вид)
+   ПЛЕЙЛИСТЫ + КНОПКА «+» В ПЛЕЕРЕ
    ============================================================ */
 let playlists = JSON.parse(localStorage.getItem('hostor_playlists') || '[]');
 let activePlaylistId = null;
@@ -1050,7 +1103,7 @@ function renderPlaylists() {
   if (!playlists.length) {
     const p = document.createElement('p');
     p.className = 'empty-note';
-    p.textContent = 'Плейлистов пока нет. Создай новый или нажми «+» у трека.';
+    p.textContent = 'Плейлистов пока нет. Создай новый или нажми «+» в плеере.';
     frag.appendChild(p);
     container.innerHTML = '';
     container.appendChild(frag);
@@ -1115,7 +1168,6 @@ document.getElementById('create-empty-playlist-btn')?.addEventListener('click', 
   input.value = '';
 });
 
-/* Открытие / закрытие полноэкранного плейлиста */
 const playlistScreen    = document.getElementById('playlist-screen');
 const playlistBackBtn   = document.getElementById('playlist-back-btn');
 const playlistDelBtn    = document.getElementById('playlist-del-btn');
@@ -1141,7 +1193,7 @@ function openPlaylistScreen(plId) {
   if (!tracks.length) {
     const p = document.createElement('p');
     p.className = 'empty-note';
-    p.textContent = 'В плейлисте пока нет треков. Нажми «+» у любого трека, чтобы добавить.';
+    p.textContent = 'В плейлисте пока нет треков.';
     frag.appendChild(p);
   } else {
     tracks.forEach(t => frag.appendChild(createTrackElement(t)));
@@ -1185,28 +1237,32 @@ plScreenPlayAll?.addEventListener('click', () => {
   }
 });
 
-/* Добавление трека в плейлист по кнопке «+» */
-document.addEventListener('click', (e) => {
-  const plBtn = e.target.closest('.track-pl-btn');
-  if (!plBtn) return;
-  e.stopPropagation();
+/* Добавление текущего трека в плейлист (кнопка + в плеере) */
+function addCurrentTrackToPlaylist() {
+  if (!currentTrackSlug) return;
 
-  const trackEl = plBtn.closest('.track');
-  const slug = trackEl?.dataset.trackSlug;
-  if (!slug) return;
-
-  let plName = prompt('В какой плейлист добавить? (название)', 'Мой плейлист');
+  let plName = prompt('В какой плейлист добавить?', 'Мой плейлист');
   if (!plName) return;
 
   plName = plName.trim();
   if (!plName) return;
 
-  createPlaylist(plName, [slug]);
+  createPlaylist(plName, [currentTrackSlug]);
 
   if (activePlaylistId) {
     const activePl = playlists.find(p => p.id === activePlaylistId);
     if (activePl) openPlaylistScreen(activePl.id);
   }
+}
+
+playerPlBtn?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  addCurrentTrackToPlaylist();
+});
+
+fsPlBtn?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  addCurrentTrackToPlaylist();
 });
 
 /* ============================================================
