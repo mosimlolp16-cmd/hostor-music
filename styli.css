@@ -950,13 +950,14 @@ body {
 }
 
 /* ============================================================
-   ПЛЕЕР (без анимации открытия/закрытия)
+   ПЛЕЕР (БЕЗ АНИМАЦИИ ОТКРЫТИЯ / ЗАКРЫТИЯ)
    ============================================================ */
 .player {
   position: fixed;
   left: calc(var(--sidebar-w) + 16px);
   right: 16px;
   bottom: 16px;
+  height: 84px;
   transform: translateY(220%);
   opacity: 0;
   pointer-events: none;
@@ -980,7 +981,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  min-height: 84px;
+  height: 84px;
   padding: 12px 22px;
   cursor: pointer;
 }
@@ -1113,7 +1114,7 @@ body {
   line-height: 1;
 }
 
-/* ---------- ПОЛНОЭКРАННЫЙ РЕЖИМ БЕЗ АНИМАЦИИ ---------- */
+/* ---------- ПОЛНОЭКРАННЫЙ РЕЖИМ ---------- */
 .player.is-expanded {
   inset: 0;
   left: 0;
@@ -1481,6 +1482,37 @@ body {
     right: 8px;
     bottom: 76px;
     height: auto;
+    min-height: 84px;
+  }
+
+  .player-bar {
+    height: auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+  .player-track {
+    flex: none;
+    width: 100%;
+  }
+
+  .player-controls {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .player-progress {
+    order: 3;
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .lyrics-btn {
+    margin-left: auto;
   }
 
   .artist-header {
@@ -1525,35 +1557,6 @@ body {
 
   .profile-card .btn-ghost {
     margin: 8px 0 0;
-  }
-
-  .player-bar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-    padding: 14px 16px;
-  }
-
-  .player-track {
-    flex: none;
-    width: 100%;
-  }
-
-  .player-controls {
-    width: 100%;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .player-progress {
-    order: 3;
-    flex-basis: 100%;
-    max-width: none;
-  }
-
-  .lyrics-btn {
-    margin-left: auto;
   }
 
   .fs-topbar {
