@@ -907,7 +907,9 @@ function toggleExpand(force) {
     }
     if (!audio.paused) startLyricsLoop();
   } else {
-    document.body.style.overflow = '';
+    if (!playlistScreen || playlistScreen.hidden) {
+      document.body.style.overflow = '';
+    }
     stopLyricsLoop();
   }
 }
@@ -1183,4 +1185,38 @@ plScreenPlayAll?.addEventListener('click', () => {
   }
 });
 
-/* Доба
+/* Добавление трека в плейлист по кнопке «+» */
+document.addEventListener('click', (e) => {
+  const plBtn = e.target.closest('.track-pl-btn');
+  if (!plBtn) return;
+  e.stopPropagation();
+
+  const trackEl = plBtn.closest('.track');
+  const slug = trackEl?.dataset.trackSlug;
+  if (!slug) return;
+
+  let plName = prompt('В какой плейлист добавить? (название)', 'Мой плейлист');
+  if (!plName) return;
+
+  plName = plName.trim();
+  if (!plName) return;
+
+  createPlaylist(plName, [slug]);
+
+  if (activePlaylistId) {
+    const activePl = playlists.find(p => p.id === activePlaylistId);
+    if (activePl) openPlaylistScreen(activePl.id);
+  }
+});
+
+/* ============================================================
+   СТАРТ
+   ============================================================ */
+collectTracksFromDOM();
+updateAllPlaysUI();
+updateProfileStats();
+renderHomeSections();
+renderPlaylists();
+loadFavorites();
+loadPlaysFromSupabase();
+initAuth();
