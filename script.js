@@ -6,48 +6,55 @@ const SUPABASE_ANON_KEY = 'sb_publishable_JLT0q8awwB2RqS7MMhY98A_c_lM0RzV';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 /* ============================================================
+   GROQ AI
+   ============================================================ */
+const GROQ_API_KEY = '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';
+const GROQ_MODEL   = 'llama-3.3-70b-versatile';
+
+/* ============================================================
    DOM
    ============================================================ */
-const audio        = document.getElementById('mu-game');
-const player       = document.getElementById('player');
-const playerBar    = document.getElementById('player-bar');
-const playBtns     = document.querySelectorAll('.play-btn');
-const nameEl       = document.getElementById('name-audio');
-const nameBigEl    = document.getElementById('name-audio-big');
-const artistEl     = document.getElementById('artist-audio');
-const artistBigEl  = document.getElementById('artist-audio-big');
-const coverEl      = document.getElementById('aidi');
-const coverBigEl   = document.getElementById('aidi-big');
-const bar          = document.querySelector('.one-audio');
-const fill         = document.querySelector('.one-audio-fill');
-const timeCur      = document.querySelector('.time.current');
-const timeDur      = document.querySelector('.time.duration');
+const audio         = document.getElementById('mu-game');
+const player        = document.getElementById('player');
+const playerBar     = document.getElementById('player-bar');
+const playBtns      = document.querySelectorAll('.play-btn');
+const nameEl        = document.getElementById('name-audio');
+const nameBigEl     = document.getElementById('name-audio-big');
+const artistEl      = document.getElementById('artist-audio');
+const artistBigEl   = document.getElementById('artist-audio-big');
+const coverEl       = document.getElementById('aidi');
+const coverBigEl    = document.getElementById('aidi-big');
+const bar           = document.querySelector('.one-audio');
+const fill          = document.querySelector('.one-audio-fill');
+const timeCur       = document.querySelector('.time.current');
+const timeDur       = document.querySelector('.time.duration');
 
-const lyricsScroll = document.getElementById('lyrics-scroll');
-const lyricsToggle = document.getElementById('lyrics-toggle');
-const fsCloseBtn   = document.getElementById('fs-close-btn');
-const fsFavBtn     = document.getElementById('fs-fav-btn');
-const fsBar        = document.getElementById('fs-bar');
-const fsBarFill    = document.getElementById('fs-bar-fill');
-const fsTimeCur    = document.getElementById('fs-time-cur');
-const fsTimeDur    = document.getElementById('fs-time-dur');
-const fsBackdropImg= document.getElementById('fs-backdrop-img');
-const fsBackdropTint= document.getElementById('fs-backdrop-tint');
+const lyricsScroll  = document.getElementById('lyrics-scroll');
+const lyricsToggle  = document.getElementById('lyrics-toggle');
+const fsCloseBtn    = document.getElementById('fs-close-btn');
+const fsFavBtn      = document.getElementById('fs-fav-btn');
+const fsBar         = document.getElementById('fs-bar');
+const fsBarFill     = document.getElementById('fs-bar-fill');
+const fsTimeCur     = document.getElementById('fs-time-cur');
+const fsTimeDur     = document.getElementById('fs-time-dur');
+const fsBackdropImg = document.getElementById('fs-backdrop-img');
 
-const navItems     = document.querySelectorAll('.nav-item');
-const views        = document.querySelectorAll('.view');
-const artistsGrid  = document.getElementById('artists-grid');
-const artistDetails= document.querySelectorAll('.artist-detail');
+const navItems      = document.querySelectorAll('.nav-item');
+const views         = document.querySelectorAll('.view');
+const artistsGrid   = document.getElementById('artists-grid');
+const artistDetails = document.querySelectorAll('.artist-detail');
 
 let currentTrack     = null;
 let currentTrackSlug = null;
-let currentLyrics    = []; // [{ time, endTime, text, chars: [...] }]
+let currentLyrics    = [];
 let lastActiveLine   = -1;
 
-/* Полное прослушивание (85% трека) */
 const FULL_LISTEN_RATIO = 0.85;
 let currentPlayCounted  = false;
-let rafLyricsId         = null;
+
+let rafLyricsId     = null;
+let lastLyricTick   = 0;
+const backdropCache = new Map();
 
 /* ============================================================
    НАВИГАЦИЯ
@@ -99,10 +106,13 @@ const ALL_TRACKS = [];
 
 function collectTracksFromDOM() {
   ALL_TRACKS.length = 0;
+  const seen = new Set();
+
   document.querySelectorAll('.track').forEach(el => {
     const slug = el.dataset.trackSlug || el.dataset.src || el.dataset.title;
-    if (!slug) return;
-    if (ALL_TRACKS.some(t => t.slug === slug)) return;
+    if (!slug || seen.has(slug)) return;
+    seen.add(slug);
+
     ALL_TRACKS.push({
       slug,
       artistId: el.dataset.artistId || 'default',
@@ -129,11 +139,12 @@ function createTrackElement(track) {
 
   div.innerHTML = `
     <span class="track-num">♪</span>
-    <img class="track-cover" src="${track.cover || ''}" alt="">
+    <img class="track-cover" src="${track.cover || ''}" alt="" loading="lazy">
     <div class="track-info">
       <p class="track-name">${track.title}</p>
       <p class="track-artist">${track.artist}</p>
     </div>
+    <button class="track-pl-btn" type="button" title="В плейлист">+</button>
     <button class="track-fav" type="button" title="В любимые">♡</button>
     <span class="track-play">▶</span>
   `;
@@ -141,7 +152,7 @@ function createTrackElement(track) {
 }
 
 /* ============================================================
-   ДИНАМИЧЕСКИЕ ЦВЕТА ОБЛОЖКИ + РАЗМЫТЫЙ ФОН
+   ЦВЕТА ОБЛОЖКИ + РАЗМЫТЫЙ ФОН
    ============================================================ */
 function applyCoverBackdrop(coverUrl) {
   if (!coverUrl) {
@@ -153,16 +164,22 @@ function applyCoverBackdrop(coverUrl) {
 
   fsBackdropImg.style.backgroundImage = `url("${coverUrl}")`;
 
-  // Извлекаем 2 доминирующих цвета через canvas
+  if (backdropCache.has(coverUrl)) {
+    const { c1, c2 } = backdropCache.get(coverUrl);
+    player.style.setProperty('--fs-c1', c1);
+    player.style.setProperty('--fs-c2', c2);
+    return;
+  }
+
   const img = new Image();
   img.crossOrigin = 'anonymous';
   img.onload = () => {
     try {
+      const size = 8;
       const canvas = document.createElement('canvas');
-      const size = 32;
       canvas.width = size;
       canvas.height = size;
-      const ctx = canvas.getContext('2d');
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
       ctx.drawImage(img, 0, 0, size, size);
       const { data } = ctx.getImageData(0, 0, size, size);
 
@@ -171,30 +188,34 @@ function applyCoverBackdrop(coverUrl) {
       let count = 0;
 
       for (let i = 0; i < data.length; i += 4) {
-        const r = data[i], g = data[i+1], b = data[i+2];
-        const lum = 0.299*r + 0.587*g + 0.114*b;
-        if (lum < 18) continue;
+        const r = data[i], g = data[i + 1], b = data[i + 2];
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        if (lum < 16) continue;
 
-        // Первый цвет (яркий/светлый)
         r1 += r; g1 += g; b1 += b;
-        // Второй цвет (смещение)
         if (count % 2 === 0) {
           r2 += r; g2 += g; b2 += b;
         }
         count++;
       }
 
+      let c1 = '#3b82f6';
+      let c2 = '#ec4899';
       if (count > 0) {
-        const c1 = `rgb(${Math.round(r1/count)}, ${Math.round(g1/count)}, ${Math.round(b1/count)})`;
+        c1 = `rgb(${Math.round(r1 / count)}, ${Math.round(g1 / count)}, ${Math.round(b1 / count)})`;
         const half = Math.max(1, Math.floor(count / 2));
-        const c2 = `rgb(${Math.round(r2/half)}, ${Math.round(g2/half)}, ${Math.round(b2/half)})`;
-        player.style.setProperty('--fs-c1', c1);
-        player.style.setProperty('--fs-c2', c2);
+        c2 = `rgb(${Math.round(r2 / half)}, ${Math.round(g2 / half)}, ${Math.round(b2 / half)})`;
       }
+
+      backdropCache.set(coverUrl, { c1, c2 });
+      player.style.setProperty('--fs-c1', c1);
+      player.style.setProperty('--fs-c2', c2);
     } catch (_) {
-      // Если картинка с другого домена и canvas tainted — работает CSS-блюр
-      player.style.setProperty('--fs-c1', '#3b82f6');
-      player.style.setProperty('--fs-c2', '#ec4899');
+      const c1 = '#3b82f6';
+      const c2 = '#ec4899';
+      backdropCache.set(coverUrl, { c1, c2 });
+      player.style.setProperty('--fs-c1', c1);
+      player.style.setProperty('--fs-c2', c2);
     }
   };
   img.src = coverUrl;
@@ -208,13 +229,21 @@ function getTrackBySlug(slug) {
 }
 
 function getArtistPlays(artistId) {
-  return ALL_TRACKS
-    .filter(t => t.artistId === artistId)
-    .reduce((sum, t) => sum + (t.plays || 0), 0);
+  let sum = 0;
+  for (let i = 0; i < ALL_TRACKS.length; i++) {
+    if (ALL_TRACKS[i].artistId === artistId) {
+      sum += (ALL_TRACKS[i].plays || 0);
+    }
+  }
+  return sum;
 }
 
 function getTotalPlays() {
-  return ALL_TRACKS.reduce((sum, t) => sum + (t.plays || 0), 0);
+  let sum = 0;
+  for (let i = 0; i < ALL_TRACKS.length; i++) {
+    sum += (ALL_TRACKS[i].plays || 0);
+  }
+  return sum;
 }
 
 function formatNumber(n) {
@@ -296,8 +325,6 @@ async function recordFullPlay(track) {
       played.push(track.slug);
       localStorage.setItem('hostor_stats_tracks', JSON.stringify(played));
     }
-
-    renderHomeSections();
   } catch (err) {
     console.warn('Ошибка записи прослушивания:', err.message);
   }
@@ -337,8 +364,9 @@ function updateFavButtons() {
     const slug = el.dataset.trackSlug;
     const btn = el.querySelector('.track-fav');
     if (!btn || !slug) return;
-    btn.classList.toggle('is-fav', favoriteSlugs.has(slug));
-    btn.textContent = favoriteSlugs.has(slug) ? '♥' : '♡';
+    const fav = favoriteSlugs.has(slug);
+    btn.classList.toggle('is-fav', fav);
+    btn.textContent = fav ? '♥' : '♡';
   });
 
   if (fsFavBtn && currentTrackSlug) {
@@ -395,23 +423,26 @@ fsFavBtn?.addEventListener('click', (e) => {
 function renderFavoritesList() {
   const container = document.getElementById('favorites-list');
   if (!container) return;
-  container.innerHTML = '';
 
+  const frag = document.createDocumentFragment();
   const favTracks = ALL_TRACKS.filter(t => favoriteSlugs.has(t.slug));
+
   if (!favTracks.length) {
     const p = document.createElement('p');
     p.className = 'empty-note';
     p.textContent = 'Пока нет любимых треков — нажми ♡ на треке.';
-    container.appendChild(p);
-    return;
+    frag.appendChild(p);
+  } else {
+    favTracks.forEach(t => frag.appendChild(createTrackElement(t)));
   }
 
-  favTracks.forEach(t => container.appendChild(createTrackElement(t)));
+  container.innerHTML = '';
+  container.appendChild(frag);
   updateFavButtons();
 }
 
 /* ============================================================
-   ГЛАВНАЯ: ДЛЯ ВАС / ПОПУЛЯРНОЕ
+   ГЛАВНАЯ
    ============================================================ */
 function renderHomeSections() {
   const forYouEl = document.getElementById('home-for-you');
@@ -419,8 +450,11 @@ function renderHomeSections() {
   if (!forYouEl || !popularEl) return;
 
   const sortedByPlays = [...ALL_TRACKS].sort((a, b) => (b.plays || 0) - (a.plays || 0));
+
+  const popFrag = document.createDocumentFragment();
+  sortedByPlays.forEach(t => popFrag.appendChild(createTrackElement(t)));
   popularEl.innerHTML = '';
-  sortedByPlays.forEach(t => popularEl.appendChild(createTrackElement(t)));
+  popularEl.appendChild(popFrag);
 
   const played = JSON.parse(localStorage.getItem('hostor_stats_tracks') || '[]');
   const likedArtists = new Set();
@@ -434,8 +468,10 @@ function renderHomeSections() {
   if (!recs.length) recs = sortedByPlays;
   recs = [...recs].sort((a, b) => (b.plays || 0) - (a.plays || 0));
 
+  const forYouFrag = document.createDocumentFragment();
+  recs.forEach(t => forYouFrag.appendChild(createTrackElement(t)));
   forYouEl.innerHTML = '';
-  recs.forEach(t => forYouEl.appendChild(createTrackElement(t)));
+  forYouEl.appendChild(forYouFrag);
 
   updateFavButtons();
 }
@@ -458,6 +494,7 @@ function updateProfileStats() {
   if (lEl) lEl.textContent = formatNumber(getTotalPlays());
 
   renderFavoritesList();
+  renderPlaylists();
 }
 
 document.getElementById('profile-reset')?.addEventListener('click', () => {
@@ -617,7 +654,7 @@ function setPlayIcons(playing) {
 }
 
 /* ============================================================
-   ТЕКСТ ПЕСНИ (LRC + КАРАОКЕ ПО БУКВАМ/СЛОВАМ)
+   ТЕКСТ ПЕСНИ (LRC + КАРАОКЕ)
    ============================================================ */
 function parseLRC(text) {
   const rawLines = [];
@@ -641,21 +678,20 @@ function parseLRC(text) {
       const est = Math.max(3, line.text.length * 0.11);
       endTime = line.time + est;
     }
-    return {
-      time: line.time,
-      endTime,
-      text: line.text
-    };
+    return { time: line.time, endTime, text: line.text };
   });
 }
 
 function renderLyrics(lines) {
-  lyricsScroll.innerHTML = '';
+  const frag = document.createDocumentFragment();
+
   if (!lines.length) {
     const p = document.createElement('p');
     p.className = 'lyric-empty';
     p.textContent = 'Текст песни пока не добавлен';
-    lyricsScroll.appendChild(p);
+    frag.appendChild(p);
+    lyricsScroll.innerHTML = '';
+    lyricsScroll.appendChild(frag);
     return;
   }
 
@@ -663,7 +699,6 @@ function renderLyrics(lines) {
     const p = document.createElement('p');
     p.className = 'lyric-line';
 
-    // Разбиваем на слова и буквы: слова не рвутся при переносе, буквы подсвечиваются
     const words = (line.text || '…').split(/(\s+)/);
     const chars = [];
 
@@ -671,7 +706,6 @@ function renderLyrics(lines) {
       if (!part) return;
       if (/^\s+$/.test(part)) {
         const space = document.createElement('span');
-        space.className = 'k-space';
         space.textContent = ' ';
         p.appendChild(space);
         return;
@@ -691,7 +725,7 @@ function renderLyrics(lines) {
     });
 
     line._chars = chars;
-    line._litCount = -1;
+    line._litIndex = 0;
 
     p.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -699,13 +733,15 @@ function renderLyrics(lines) {
       if (audio.paused) audio.play();
     });
 
-    lyricsScroll.appendChild(p);
+    frag.appendChild(p);
   });
+
+  lyricsScroll.innerHTML = '';
+  lyricsScroll.appendChild(frag);
 }
 
 function scrollToLine(idx) {
-  const lineEls = lyricsScroll.querySelectorAll('.lyric-line');
-  const el = lineEls[idx];
+  const el = lyricsScroll.children[idx];
   if (!el) return;
 
   const containerRect = lyricsScroll.getBoundingClientRect();
@@ -720,7 +756,7 @@ function scrollToLine(idx) {
   lyricsScroll.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
 }
 
-function updateLyricState() {
+function updateActiveLine() {
   if (!currentLyrics.length) return;
 
   const t = audio.currentTime;
@@ -731,59 +767,59 @@ function updateLyricState() {
     else break;
   }
 
-  const lineEls = lyricsScroll.querySelectorAll('.lyric-line');
+  if (active === lastActiveLine) return;
+  lastActiveLine = active;
 
-  if (active !== lastActiveLine) {
-    lastActiveLine = active;
-
-    lineEls.forEach((el, i) => {
-      el.classList.toggle('is-active', i === active);
-      el.classList.toggle('is-past', active >= 0 && i < active);
-    });
-
-    if (player.classList.contains('is-expanded') && active >= 0) {
-      scrollToLine(active);
-    }
+  const lineEls = lyricsScroll.children;
+  for (let i = 0; i < lineEls.length; i++) {
+    const el = lineEls[i];
+    if (!el.classList) continue;
+    el.classList.toggle('is-active', i === active);
+    el.classList.toggle('is-past', active >= 0 && i < active);
   }
 
-  if (active < 0) return;
+  if (player.classList.contains('is-expanded') && active >= 0) {
+    scrollToLine(active);
+  }
+}
 
-  // Побуквенная подсветка активной строки
+function updateActiveChars() {
+  const active = lastActiveLine;
+  if (active < 0 || !currentLyrics[active]) return;
+
   const line = currentLyrics[active];
-  const activeEl = lineEls[active];
-  if (!activeEl) return;
+  const chars = line._chars;
+  if (!chars || !chars.length) return;
 
   const span = Math.max(0.5, line.endTime - line.time);
-  const progress = Math.min(1, Math.max(0, (t - line.time) / span));
+  const progress = Math.min(1, Math.max(0, (audio.currentTime - line.time) / span));
+  const litTarget = Math.round(progress * chars.length);
 
-  const chars = line._chars || [];
-  const total = chars.length;
-  const litCount = Math.round(progress * total);
+  if (line._litIndex === litTarget) return;
 
-  if (line._litCount !== litCount) {
-    // Сначала отмечаем предыдущие строки как полностью прочитанные
-    for (let i = 0; i < active; i++) {
-      const prev = currentLyrics[i];
-      if (prev && prev._chars && prev._litCount !== prev._chars.length) {
-        prev._chars.forEach(c => c.classList.add('is-lit'));
-        prev._litCount = prev._chars.length;
-      }
-    }
-
-    // Активная строка: сколько букв уже прозвучало
-    chars.forEach((c, idx) => {
-      c.classList.toggle('is-lit', idx < litCount);
-    });
-    line._litCount = litCount;
+  while (line._litIndex < litTarget) {
+    chars[line._litIndex].classList.add('is-lit');
+    line._litIndex++;
+  }
+  while (line._litIndex > litTarget) {
+    line._litIndex--;
+    chars[line._litIndex].classList.remove('is-lit');
   }
 }
 
 function startLyricsLoop() {
-  if (rafLyricsId) cancelAnimationFrame(rafLyricsId);
-  function tick() {
-    if (!audio.paused) {
-      updateLyricState();
+  if (rafLyricsId) return;
+  lastLyricTick = 0;
+
+  function tick(now) {
+    if (!audio.paused && player.classList.contains('is-expanded')) {
+      if (now - lastLyricTick >= 50) {
+        lastLyricTick = now;
+        updateActiveChars();
+      }
       rafLyricsId = requestAnimationFrame(tick);
+    } else {
+      rafLyricsId = null;
     }
   }
   rafLyricsId = requestAnimationFrame(tick);
@@ -816,7 +852,6 @@ function loadTrack(track, autoplay = true) {
     coverBigEl.src = track.cover;
   }
 
-  // Размытый фон + цвета обложки
   applyCoverBackdrop(track.cover);
 
   document.querySelectorAll('.track').forEach(t =>
@@ -842,7 +877,7 @@ function loadTrack(track, autoplay = true) {
 document.addEventListener('click', (e) => {
   const el = e.target.closest('.track');
   if (!el) return;
-  if (e.target.closest('.track-fav')) return;
+  if (e.target.closest('.track-fav') || e.target.closest('.track-pl-btn')) return;
 
   const slug = el.dataset.trackSlug;
   const track = getTrackBySlug(slug);
@@ -863,7 +898,6 @@ playBtns.forEach(btn => {
   });
 });
 
-/* Развернуть / свернуть полноэкранный плеер */
 function toggleExpand(force) {
   const next = typeof force === 'boolean' ? force : !player.classList.contains('is-expanded');
   player.classList.toggle('is-expanded', next);
@@ -873,8 +907,10 @@ function toggleExpand(force) {
     if (lastActiveLine >= 0) {
       requestAnimationFrame(() => scrollToLine(lastActiveLine));
     }
+    if (!audio.paused) startLyricsLoop();
   } else {
     document.body.style.overflow = '';
+    stopLyricsLoop();
   }
 }
 
@@ -885,7 +921,6 @@ lyricsToggle.addEventListener('click', (e) => {
 });
 fsCloseBtn?.addEventListener('click', () => toggleExpand(false));
 
-/* Перемотка в компактном баре */
 bar.addEventListener('click', (e) => {
   e.stopPropagation();
   if (!audio.duration) return;
@@ -894,7 +929,6 @@ bar.addEventListener('click', (e) => {
   audio.currentTime = ratio * audio.duration;
 });
 
-/* Перемотка в полноэкранном плеере */
 fsBar?.addEventListener('click', (e) => {
   e.stopPropagation();
   if (!audio.duration) return;
@@ -918,7 +952,7 @@ document.getElementById('home-play-btn')?.addEventListener('click', () => {
    ============================================================ */
 audio.addEventListener('playing', () => {
   setPlayIcons(true);
-  startLyricsLoop();
+  if (player.classList.contains('is-expanded')) startLyricsLoop();
 
   if (!secondCounter) {
     secondCounter = setInterval(() => {
@@ -930,7 +964,7 @@ audio.addEventListener('playing', () => {
 
 audio.addEventListener('play', () => {
   setPlayIcons(true);
-  startLyricsLoop();
+  if (player.classList.contains('is-expanded')) startLyricsLoop();
   if (audio.currentTime < 1) {
     currentPlayCounted = false;
   }
@@ -967,7 +1001,10 @@ audio.addEventListener('timeupdate', () => {
   timeCur.textContent = formattedCur;
   fsTimeCur.textContent = formattedCur;
 
-  updateLyricState();
+  updateActiveLine();
+  if (player.classList.contains('is-expanded')) {
+    updateActiveChars();
+  }
 
   if (
     currentTrack &&
@@ -989,12 +1026,294 @@ audio.addEventListener('loadedmetadata', () => {
 });
 
 /* ============================================================
+   ПЛЕЙЛИСТЫ + HOSTOR AI
+   ============================================================ */
+let playlists = JSON.parse(localStorage.getItem('hostor_playlists') || '[]');
+
+function savePlaylists() {
+  localStorage.setItem('hostor_playlists', JSON.stringify(playlists));
+}
+
+function renderPlaylists() {
+  const grid = document.getElementById('playlists-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  if (!playlists.length) {
+    const p = document.createElement('p');
+    p.className = 'empty-note';
+    p.textContent = 'Плейлистов пока нет. Создай вручную или попроси hostor - ai.';
+    grid.appendChild(p);
+    return;
+  }
+
+  playlists.forEach((pl) => {
+    const card = document.createElement('div');
+    card.className = 'playlist-card';
+    card.innerHTML = `
+      <div class="playlist-card-name">${pl.name}</div>
+      <div class="playlist-card-meta">${pl.tracks.length} трек(ов) · нажми чтобы слушать</div>
+    `;
+    card.addEventListener('click', () => {
+      if (!pl.tracks.length) return;
+      const first = getTrackBySlug(pl.tracks[0]);
+      if (first) loadTrack(first);
+    });
+    grid.appendChild(card);
+  });
+}
+
+function createPlaylist(name, trackSlugs = []) {
+  const cleanName = (name || 'Новый плейлист').trim();
+  if (!cleanName) return;
+
+  const existing = playlists.find(p => p.name.toLowerCase() === cleanName.toLowerCase());
+  if (existing) {
+    existing.tracks = Array.from(new Set([...existing.tracks, ...trackSlugs]));
+  } else {
+    playlists.push({ id: 'pl-' + Date.now(), name: cleanName, tracks: [...trackSlugs] });
+  }
+  savePlaylists();
+  renderPlaylists();
+}
+
+document.getElementById('create-empty-playlist-btn')?.addEventListener('click', () => {
+  const input = document.getElementById('new-playlist-name');
+  const name = input?.value.trim();
+  if (!name) return;
+  createPlaylist(name, []);
+  input.value = '';
+});
+
+document.addEventListener('click', (e) => {
+  const plBtn = e.target.closest('.track-pl-btn');
+  if (plBtn) {
+    e.stopPropagation();
+    const trackEl = plBtn.closest('.track');
+    const slug = trackEl?.dataset.trackSlug;
+    if (!slug) return;
+    const plName = prompt('В какой плейлист добавить? (название)', 'Мой плейлист');
+    if (!plName) return;
+    createPlaylist(plName, [slug]);
+  }
+});
+
+const aiModal    = document.getElementById('ai-modal');
+const aiBackdrop = document.getElementById('ai-modal-backdrop');
+const openAiBtn  = document.getElementById('open-ai-btn');
+const closeAiBtn = document.getElementById('ai-close-btn');
+const aiMessages = document.getElementById('ai-messages');
+const aiForm     = document.getElementById('ai-form');
+const aiInput    = document.getElementById('ai-input');
+const aiSendBtn  = document.getElementById('ai-send-btn');
+
+let aiHistory = [];
+
+function openAiModal() {
+  aiModal?.classList.add('is-open');
+  aiModal?.setAttribute('aria-hidden', 'false');
+  setTimeout(() => aiInput?.focus(), 50);
+}
+
+function closeAiModal() {
+  aiModal?.classList.remove('is-open');
+  aiModal?.setAttribute('aria-hidden', 'true');
+}
+
+openAiBtn?.addEventListener('click', openAiModal);
+closeAiBtn?.addEventListener('click', closeAiModal);
+aiBackdrop?.addEventListener('click', closeAiModal);
+
+document.querySelectorAll('.ai-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    if (!aiInput) return;
+    aiInput.value = chip.dataset.prompt || chip.textContent.trim();
+    aiForm?.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+  });
+});
+
+function appendAiMessage(text, role = 'bot', actions = []) {
+  if (!aiMessages) return;
+  const div = document.createElement('div');
+  div.className = 'ai-msg ' + (role === 'user' ? 'ai-msg-user' : 'ai-msg-bot');
+  div.textContent = text;
+
+  if (actions.length) {
+    const row = document.createElement('div');
+    row.className = 'ai-msg-actions';
+    actions.forEach(act => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ai-action-btn';
+      btn.textContent = act.label;
+      btn.addEventListener('click', act.onClick);
+      row.appendChild(btn);
+    });
+    div.appendChild(row);
+  }
+
+  aiMessages.appendChild(div);
+  aiMessages.scrollTop = aiMessages.scrollHeight;
+}
+
+function buildCatalogForAI() {
+  return ALL_TRACKS.map(t => {
+    const lyrEl = t.lyricsId ? document.getElementById(t.lyricsId) : null;
+    const lyricsText = lyrEl
+      ? lyrEl.textContent.replace(/\[[^\]]+\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 450)
+      : '';
+    return {
+      slug: t.slug,
+      title: t.title,
+      artist: t.artist,
+      lyrics: lyricsText
+    };
+  });
+}
+
+async function askGroqAI(userText) {
+  const catalog = buildCatalogForAI();
+  const favTitles = [...favoriteSlugs].map(s => {
+    const tr = getTrackBySlug(s);
+    return tr ? `${tr.title} — ${tr.artist} (${tr.slug})` : s;
+  });
+
+  const systemPrompt = `
+Ты — hostor AI, музыкальный ассистент сайта hostor.
+Отвечай на русском, коротко и по делу.
+Задачи:
+1) Подбирать треки из каталога сайта по настроению, описанию, смыслу или тексту песни.
+2) Собирать плейлисты (по настроению или из любимых треков пользователя).
+
+Каталог треков сайта (JSON):
+${JSON.stringify(catalog)}
+
+Любимые треки пользователя:
+${JSON.stringify(favTitles)}
+
+Верни СТРОГО JSON без markdown:
+{
+  "reply": "текст ответа пользователю",
+  "track_slugs": ["slug1", "slug2"],
+  "playlist_name": "название плейлиста или null",
+  "playlist_tracks": ["slug1", "slug2"]
+}
+Используй ТОЛЬКО slug из каталога сайта.
+`.trim();
+
+  const messages = [
+    { role: 'system', content: systemPrompt },
+    ...aiHistory.slice(-6),
+    { role: 'user', content: userText }
+  ];
+
+  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + GROQ_API_KEY
+    },
+    body: JSON.stringify({
+      model: GROQ_MODEL,
+      messages,
+      temperature: 0.6,
+      response_format: { type: 'json_object' }
+    })
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error('Groq API: ' + res.status + ' ' + errText);
+  }
+
+  const data = await res.json();
+  const content = data?.choices?.[0]?.message?.content || '{}';
+  return JSON.parse(content);
+}
+
+aiForm?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const text = aiInput?.value.trim();
+  if (!text) return;
+
+  appendAiMessage(text, 'user');
+  aiHistory.push({ role: 'user', content: text });
+  aiInput.value = '';
+  if (aiSendBtn) aiSendBtn.disabled = true;
+
+  const loadingMsg = document.createElement('div');
+  loadingMsg.className = 'ai-msg ai-msg-bot';
+  loadingMsg.textContent = 'hostor - ai думает...';
+  aiMessages.appendChild(loadingMsg);
+  aiMessages.scrollTop = aiMessages.scrollHeight;
+
+  try {
+    const result = await askGroqAI(text);
+    loadingMsg.remove();
+
+    const reply = result.reply || 'Вот что я нашёл:';
+    aiHistory.push({ role: 'assistant', content: reply });
+
+    const actions = [];
+
+    const slugs = Array.isArray(result.track_slugs) ? result.track_slugs : [];
+    const validTracks = slugs.map(s => getTrackBySlug(s)).filter(Boolean);
+
+    if (validTracks.length) {
+      actions.push({
+        label: '▶ Слушать подборку',
+        onClick: () => {
+          loadTrack(validTracks[0]);
+          closeAiModal();
+        }
+      });
+    }
+
+    if (result.playlist_name && Array.isArray(result.playlist_tracks) && result.playlist_tracks.length) {
+      const plTracks = result.playlist_tracks
+        .map(s => getTrackBySlug(s))
+        .filter(Boolean)
+        .map(t => t.slug);
+
+      actions.push({
+        label: `＋ Сохранить плейлист «${result.playlist_name}»`,
+        onClick: () => {
+          createPlaylist(result.playlist_name, plTracks);
+          closeAiModal();
+          switchView('profile');
+        }
+      });
+
+      if (plTracks.length) {
+        actions.push({
+          label: '▶ Включить этот плейлист',
+          onClick: () => {
+            const first = getTrackBySlug(plTracks[0]);
+            if (first) loadTrack(first);
+            closeAiModal();
+          }
+        });
+      }
+    }
+
+    appendAiMessage(reply, 'bot', actions);
+  } catch (err) {
+    loadingMsg.remove();
+    appendAiMessage('Ошибка AI: ' + (err.message || 'не удалось получить ответ'), 'bot');
+    console.error(err);
+  } finally {
+    if (aiSendBtn) aiSendBtn.disabled = false;
+  }
+});
+
+/* ============================================================
    СТАРТ
    ============================================================ */
 collectTracksFromDOM();
 updateAllPlaysUI();
 updateProfileStats();
 renderHomeSections();
+renderPlaylists();
 loadFavorites();
 loadPlaysFromSupabase();
 initAuth();
