@@ -6,12 +6,6 @@ const SUPABASE_ANON_KEY = 'sb_publishable_JLT0q8awwB2RqS7MMhY98A_c_lM0RzV';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 /* ============================================================
-   GROQ AI
-   ============================================================ */
-const GROQ_API_KEY = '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';
-const GROQ_MODEL   = 'llama-3.3-70b-versatile';
-
-/* ============================================================
    DOM
    ============================================================ */
 const audio         = document.getElementById('mu-game');
@@ -109,6 +103,7 @@ function collectTracksFromDOM() {
   const seen = new Set();
 
   document.querySelectorAll('.track').forEach(el => {
+    if (el.closest('#playlists-list') || el.closest('#pl-screen-tracks')) return;
     const slug = el.dataset.trackSlug || el.dataset.src || el.dataset.title;
     if (!slug || seen.has(slug)) return;
     seen.add(slug);
@@ -875,8 +870,11 @@ function loadTrack(track, autoplay = true) {
 }
 
 document.addEventListener('click', (e) => {
+  if (e.target.closest('.playlist-row')) return;
+
   const el = e.target.closest('.track');
   if (!el) return;
+  if (el.closest('#playlists-list')) return;
   if (e.target.closest('.track-fav') || e.target.closest('.track-pl-btn')) return;
 
   const slug = el.dataset.trackSlug;
@@ -1026,55 +1024,85 @@ audio.addEventListener('loadedmetadata', () => {
 });
 
 /* ============================================================
-   ПЛЕЙЛИСТЫ + HOSTOR AI
+   ПЛЕЙЛИСТЫ (как обычные треки + полноэкранный вид)
    ============================================================ */
 let playlists = JSON.parse(localStorage.getItem('hostor_playlists') || '[]');
+let activePlaylistId = null;
 
 function savePlaylists() {
   localStorage.setItem('hostor_playlists', JSON.stringify(playlists));
 }
 
+function getPlaylistCover(pl) {
+  if (!pl || !pl.tracks || !pl.tracks.length) return 'hostor.jfif';
+  const first = getTrackBySlug(pl.tracks[0]);
+  return first && first.cover ? first.cover : 'hostor.jfif';
+}
+
 function renderPlaylists() {
-  const grid = document.getElementById('playlists-grid');
-  if (!grid) return;
-  grid.innerHTML = '';
+  const container = document.getElementById('playlists-list');
+  if (!container) return;
+
+  const frag = document.createDocumentFragment();
 
   if (!playlists.length) {
     const p = document.createElement('p');
     p.className = 'empty-note';
-    p.textContent = 'Плейлистов пока нет. Создай вручную или попроси hostor - ai.';
-    grid.appendChild(p);
+    p.textContent = 'Плейлистов пока нет. Создай новый или нажми «+» у трека.';
+    frag.appendChild(p);
+    container.innerHTML = '';
+    container.appendChild(frag);
     return;
   }
 
-  playlists.forEach((pl) => {
-    const card = document.createElement('div');
-    card.className = 'playlist-card';
-    card.innerHTML = `
-      <div class="playlist-card-name">${pl.name}</div>
-      <div class="playlist-card-meta">${pl.tracks.length} трек(ов) · нажми чтобы слушать</div>
+  playlists.forEach((pl, idx) => {
+    const row = document.createElement('div');
+    row.className = 'track playlist-row';
+    row.dataset.playlistId = pl.id;
+
+    const num = String(idx + 1).padStart(2, '0');
+    const cover = getPlaylistCover(pl);
+
+    row.innerHTML = `
+      <span class="track-num">${num}</span>
+      <img class="track-cover" src="${cover}" alt="">
+      <div class="track-info">
+        <p class="track-name">${pl.name}</p>
+        <p class="track-artist">${pl.tracks.length} трек(ов) · плейлист</p>
+      </div>
+      <span class="track-play">▶</span>
     `;
-    card.addEventListener('click', () => {
-      if (!pl.tracks.length) return;
-      const first = getTrackBySlug(pl.tracks[0]);
-      if (first) loadTrack(first);
-    });
-    grid.appendChild(card);
+
+    row.addEventListener('click', () => openPlaylistScreen(pl.id));
+    frag.appendChild(row);
   });
+
+  container.innerHTML = '';
+  container.appendChild(frag);
 }
 
 function createPlaylist(name, trackSlugs = []) {
   const cleanName = (name || 'Новый плейлист').trim();
-  if (!cleanName) return;
+  if (!cleanName) return null;
 
   const existing = playlists.find(p => p.name.toLowerCase() === cleanName.toLowerCase());
   if (existing) {
     existing.tracks = Array.from(new Set([...existing.tracks, ...trackSlugs]));
-  } else {
-    playlists.push({ id: 'pl-' + Date.now(), name: cleanName, tracks: [...trackSlugs] });
+    savePlaylists();
+    renderPlaylists();
+    if (activePlaylistId === existing.id) openPlaylistScreen(existing.id);
+    return existing;
   }
+
+  const newPl = {
+    id: 'pl-' + Date.now(),
+    name: cleanName,
+    tracks: Array.from(new Set(trackSlugs))
+  };
+  playlists.push(newPl);
   savePlaylists();
   renderPlaylists();
+  return newPl;
 }
 
 document.getElementById('create-empty-playlist-btn')?.addEventListener('click', () => {
@@ -1085,235 +1113,74 @@ document.getElementById('create-empty-playlist-btn')?.addEventListener('click', 
   input.value = '';
 });
 
-document.addEventListener('click', (e) => {
-  const plBtn = e.target.closest('.track-pl-btn');
-  if (plBtn) {
-    e.stopPropagation();
-    const trackEl = plBtn.closest('.track');
-    const slug = trackEl?.dataset.trackSlug;
-    if (!slug) return;
-    const plName = prompt('В какой плейлист добавить? (название)', 'Мой плейлист');
-    if (!plName) return;
-    createPlaylist(plName, [slug]);
+/* Открытие / закрытие полноэкранного плейлиста */
+const playlistScreen    = document.getElementById('playlist-screen');
+const playlistBackBtn   = document.getElementById('playlist-back-btn');
+const playlistDelBtn    = document.getElementById('playlist-del-btn');
+const plScreenCover     = document.getElementById('pl-screen-cover');
+const plScreenTitle     = document.getElementById('pl-screen-title');
+const plScreenMeta      = document.getElementById('pl-screen-meta');
+const plScreenTracks    = document.getElementById('pl-screen-tracks');
+const plScreenPlayAll   = document.getElementById('pl-screen-play-all');
+
+function openPlaylistScreen(plId) {
+  const pl = playlists.find(p => p.id === plId);
+  if (!pl) return;
+
+  activePlaylistId = plId;
+
+  plScreenCover.src = getPlaylistCover(pl);
+  plScreenTitle.textContent = pl.name;
+  plScreenMeta.textContent = `${pl.tracks.length} трек(ов)`;
+
+  const frag = document.createDocumentFragment();
+  const tracks = pl.tracks.map(slug => getTrackBySlug(slug)).filter(Boolean);
+
+  if (!tracks.length) {
+    const p = document.createElement('p');
+    p.className = 'empty-note';
+    p.textContent = 'В плейлисте пока нет треков. Нажми «+» у любого трека, чтобы добавить.';
+    frag.appendChild(p);
+  } else {
+    tracks.forEach(t => frag.appendChild(createTrackElement(t)));
+  }
+
+  plScreenTracks.innerHTML = '';
+  plScreenTracks.appendChild(frag);
+  updateFavButtons();
+
+  playlistScreen.hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+
+function closePlaylistScreen() {
+  playlistScreen.hidden = true;
+  activePlaylistId = null;
+  if (!player.classList.contains('is-expanded')) {
+    document.body.style.overflow = '';
+  }
+}
+
+playlistBackBtn?.addEventListener('click', closePlaylistScreen);
+
+playlistDelBtn?.addEventListener('click', () => {
+  if (!activePlaylistId) return;
+  if (!confirm('Удалить этот плейлист?')) return;
+  playlists = playlists.filter(p => p.id !== activePlaylistId);
+  savePlaylists();
+  renderPlaylists();
+  closePlaylistScreen();
+});
+
+plScreenPlayAll?.addEventListener('click', () => {
+  if (!activePlaylistId) return;
+  const pl = playlists.find(p => p.id === activePlaylistId);
+  if (!pl || !pl.tracks.length) return;
+  const first = getTrackBySlug(pl.tracks[0]);
+  if (first) {
+    loadTrack(first);
+    closePlaylistScreen();
   }
 });
 
-const aiModal    = document.getElementById('ai-modal');
-const aiBackdrop = document.getElementById('ai-modal-backdrop');
-const openAiBtn  = document.getElementById('open-ai-btn');
-const closeAiBtn = document.getElementById('ai-close-btn');
-const aiMessages = document.getElementById('ai-messages');
-const aiForm     = document.getElementById('ai-form');
-const aiInput    = document.getElementById('ai-input');
-const aiSendBtn  = document.getElementById('ai-send-btn');
-
-let aiHistory = [];
-
-function openAiModal() {
-  aiModal?.classList.add('is-open');
-  aiModal?.setAttribute('aria-hidden', 'false');
-  setTimeout(() => aiInput?.focus(), 50);
-}
-
-function closeAiModal() {
-  aiModal?.classList.remove('is-open');
-  aiModal?.setAttribute('aria-hidden', 'true');
-}
-
-openAiBtn?.addEventListener('click', openAiModal);
-closeAiBtn?.addEventListener('click', closeAiModal);
-aiBackdrop?.addEventListener('click', closeAiModal);
-
-document.querySelectorAll('.ai-chip').forEach(chip => {
-  chip.addEventListener('click', () => {
-    if (!aiInput) return;
-    aiInput.value = chip.dataset.prompt || chip.textContent.trim();
-    aiForm?.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
-  });
-});
-
-function appendAiMessage(text, role = 'bot', actions = []) {
-  if (!aiMessages) return;
-  const div = document.createElement('div');
-  div.className = 'ai-msg ' + (role === 'user' ? 'ai-msg-user' : 'ai-msg-bot');
-  div.textContent = text;
-
-  if (actions.length) {
-    const row = document.createElement('div');
-    row.className = 'ai-msg-actions';
-    actions.forEach(act => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'ai-action-btn';
-      btn.textContent = act.label;
-      btn.addEventListener('click', act.onClick);
-      row.appendChild(btn);
-    });
-    div.appendChild(row);
-  }
-
-  aiMessages.appendChild(div);
-  aiMessages.scrollTop = aiMessages.scrollHeight;
-}
-
-function buildCatalogForAI() {
-  return ALL_TRACKS.map(t => {
-    const lyrEl = t.lyricsId ? document.getElementById(t.lyricsId) : null;
-    const lyricsText = lyrEl
-      ? lyrEl.textContent.replace(/\[[^\]]+\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 450)
-      : '';
-    return {
-      slug: t.slug,
-      title: t.title,
-      artist: t.artist,
-      lyrics: lyricsText
-    };
-  });
-}
-
-async function askGroqAI(userText) {
-  const catalog = buildCatalogForAI();
-  const favTitles = [...favoriteSlugs].map(s => {
-    const tr = getTrackBySlug(s);
-    return tr ? `${tr.title} — ${tr.artist} (${tr.slug})` : s;
-  });
-
-  const systemPrompt = `
-Ты — hostor AI, музыкальный ассистент сайта hostor.
-Отвечай на русском, коротко и по делу.
-Задачи:
-1) Подбирать треки из каталога сайта по настроению, описанию, смыслу или тексту песни.
-2) Собирать плейлисты (по настроению или из любимых треков пользователя).
-
-Каталог треков сайта (JSON):
-${JSON.stringify(catalog)}
-
-Любимые треки пользователя:
-${JSON.stringify(favTitles)}
-
-Верни СТРОГО JSON без markdown:
-{
-  "reply": "текст ответа пользователю",
-  "track_slugs": ["slug1", "slug2"],
-  "playlist_name": "название плейлиста или null",
-  "playlist_tracks": ["slug1", "slug2"]
-}
-Используй ТОЛЬКО slug из каталога сайта.
-`.trim();
-
-  const messages = [
-    { role: 'system', content: systemPrompt },
-    ...aiHistory.slice(-6),
-    { role: 'user', content: userText }
-  ];
-
-  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer ' + GROQ_API_KEY
-    },
-    body: JSON.stringify({
-      model: GROQ_MODEL,
-      messages,
-      temperature: 0.6,
-      response_format: { type: 'json_object' }
-    })
-  });
-
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error('Groq API: ' + res.status + ' ' + errText);
-  }
-
-  const data = await res.json();
-  const content = data?.choices?.[0]?.message?.content || '{}';
-  return JSON.parse(content);
-}
-
-aiForm?.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const text = aiInput?.value.trim();
-  if (!text) return;
-
-  appendAiMessage(text, 'user');
-  aiHistory.push({ role: 'user', content: text });
-  aiInput.value = '';
-  if (aiSendBtn) aiSendBtn.disabled = true;
-
-  const loadingMsg = document.createElement('div');
-  loadingMsg.className = 'ai-msg ai-msg-bot';
-  loadingMsg.textContent = 'hostor - ai думает...';
-  aiMessages.appendChild(loadingMsg);
-  aiMessages.scrollTop = aiMessages.scrollHeight;
-
-  try {
-    const result = await askGroqAI(text);
-    loadingMsg.remove();
-
-    const reply = result.reply || 'Вот что я нашёл:';
-    aiHistory.push({ role: 'assistant', content: reply });
-
-    const actions = [];
-
-    const slugs = Array.isArray(result.track_slugs) ? result.track_slugs : [];
-    const validTracks = slugs.map(s => getTrackBySlug(s)).filter(Boolean);
-
-    if (validTracks.length) {
-      actions.push({
-        label: '▶ Слушать подборку',
-        onClick: () => {
-          loadTrack(validTracks[0]);
-          closeAiModal();
-        }
-      });
-    }
-
-    if (result.playlist_name && Array.isArray(result.playlist_tracks) && result.playlist_tracks.length) {
-      const plTracks = result.playlist_tracks
-        .map(s => getTrackBySlug(s))
-        .filter(Boolean)
-        .map(t => t.slug);
-
-      actions.push({
-        label: `＋ Сохранить плейлист «${result.playlist_name}»`,
-        onClick: () => {
-          createPlaylist(result.playlist_name, plTracks);
-          closeAiModal();
-          switchView('profile');
-        }
-      });
-
-      if (plTracks.length) {
-        actions.push({
-          label: '▶ Включить этот плейлист',
-          onClick: () => {
-            const first = getTrackBySlug(plTracks[0]);
-            if (first) loadTrack(first);
-            closeAiModal();
-          }
-        });
-      }
-    }
-
-    appendAiMessage(reply, 'bot', actions);
-  } catch (err) {
-    loadingMsg.remove();
-    appendAiMessage('Ошибка AI: ' + (err.message || 'не удалось получить ответ'), 'bot');
-    console.error(err);
-  } finally {
-    if (aiSendBtn) aiSendBtn.disabled = false;
-  }
-});
-
-/* ============================================================
-   СТАРТ
-   ============================================================ */
-collectTracksFromDOM();
-updateAllPlaysUI();
-updateProfileStats();
-renderHomeSections();
-renderPlaylists();
-loadFavorites();
-loadPlaysFromSupabase();
-initAuth();
+/* Доба
