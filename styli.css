@@ -1820,3 +1820,369 @@ img {
   user-drag: none;
   pointer-events: auto;
 }
+
+/* ============================================================
+   ГЛАВНАЯ В СТИЛЕ SPOTIFY HOME (палитра hostor)
+   ============================================================ */
+.home-top {
+  margin-bottom: 20px;
+}
+
+.home-chips {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.home-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.home-chip {
+  flex-shrink: 0;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-dim);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s, border-color 0.18s;
+}
+
+.home-chip:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.home-chip.is-active {
+  background: #F5F5F7;
+  color: #0f0f10;
+  border-color: transparent;
+}
+
+/* Быстрая сетка 2x3 */
+.home-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.home-quick-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 62px;
+  padding: 0 12px 0 0;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: #1a1a1e;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: background 0.18s, transform 0.15s, border-color 0.18s;
+}
+
+.home-quick-card:hover {
+  background: #242429;
+  border-color: var(--border-2);
+  transform: translateY(-1px);
+}
+
+.home-quick-card:active {
+  transform: scale(0.98);
+}
+
+.home-quick-card img {
+  width: 62px;
+  height: 62px;
+  object-fit: cover;
+  flex-shrink: 0;
+  display: block;
+}
+
+.home-quick-card span {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 720px) {
+  .home-quick-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Баннер Топ месяца (Spotify Spotlight) */
+.home-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px 30px;
+  margin-bottom: 32px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #242429 0%, #18181c 60%, #121214 100%);
+  border: 1px solid var(--border-2);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.18s;
+}
+
+.home-hero:hover {
+  border-color: rgba(255, 255, 255, 0.26);
+  transform: translateY(-2px);
+}
+
+.home-hero-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.home-hero-name {
+  font-size: clamp(36px, 5.5vw, 68px);
+  font-weight: 800;
+  letter-spacing: -2px;
+  line-height: 1;
+  margin-bottom: 10px;
+}
+
+.home-hero-desc {
+  font-size: 15px;
+  color: var(--text-dim);
+  margin-bottom: 14px;
+}
+
+.home-hero-cta {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  opacity: 0.85;
+}
+
+.home-hero-img {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+
+/* Заголовки полок */
+.home-section {
+  margin-bottom: 30px;
+}
+
+.home-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.home-section-head .section-title {
+  margin-bottom: 0;
+}
+
+.home-section-sub {
+  font-size: 12px;
+  color: var(--text-mute);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Горизонтальная полка (Spotify carousel) */
+.home-shelf-prot {
+  padding: 10px;
+  background: #141416;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.home-shelf-list {
+  display: flex;
+  flex-direction: row;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 4px 4px 10px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+.home-shelf-list::-webkit-scrollbar {
+  height: 6px;
+}
+
+.home-shelf-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 3px;
+}
+
+/* Карточка трека на полке */
+.home-shelf-list .track {
+  flex: 0 0 164px;
+  scroll-snap-align: start;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #1b1b1f;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s, border-color 0.2s;
+}
+
+.home-shelf-list .track:hover {
+  background: #242429;
+  border-color: var(--border);
+  transform: translateY(-2px);
+}
+
+.home-shelf-list .track.is-active {
+  background: #2a2a30;
+  border-color: var(--border-2);
+}
+
+.home-shelf-list .track-num {
+  display: none;
+}
+
+.home-shelf-list .track-cover {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+
+.home-shelf-list .track-info {
+  width: 100%;
+  min-width: 0;
+}
+
+.home-shelf-list .track-name {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.home-shelf-list .track-artist {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.home-shelf-list .track-fav {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 32px;
+  height: 32px;
+  background: rgba(15, 15, 16, 0.65);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #fff;
+  z-index: 2;
+}
+
+.home-shelf-list .track-fav.is-fav {
+  color: #ff375f;
+  border-color: rgba(255, 55, 95, 0.55);
+  background: rgba(40, 10, 18, 0.75);
+}
+
+.home-shelf-list .track-play {
+  position: absolute;
+  right: 18px;
+  bottom: 74px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #F5F5F7;
+  color: #0f0f10;
+  border: none;
+  font-size: 15px;
+  opacity: 0.95;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+  z-index: 2;
+  transition: transform 0.18s, opacity 0.18s;
+}
+
+.home-shelf-list .track:hover .track-play,
+.home-shelf-list .track.is-active .track-play {
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+/* Мобильная адаптация главной */
+@media (max-width: 860px) {
+  .home-hero {
+    padding: 22px;
+    gap: 16px;
+  }
+
+  .home-hero-img {
+    width: 112px;
+    height: 112px;
+  }
+
+  .home-hero-name {
+    font-size: 32px;
+    letter-spacing: -1px;
+  }
+
+  .home-hero-desc {
+    font-size: 13px;
+  }
+
+  .home-shelf-list .track {
+    flex: 0 0 142px;
+    padding: 10px;
+  }
+
+  .home-shelf-list .track-play {
+    right: 14px;
+    bottom: 64px;
+    width: 36px;
+    height: 36px;
+    font-size: 13px;
+  }
+
+  .home-shelf-list .track-fav {
+    top: 14px;
+    right: 14px;
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+  }
+
+  .home-quick-card {
+    height: 56px;
+    font-size: 13px;
+  }
+
+  .home-quick-card img {
+    width: 56px;
+    height: 56px;
+  }
+}
