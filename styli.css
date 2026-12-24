@@ -2594,3 +2594,172 @@ button:active { transition-duration: .08s; }
     scroll-behavior: auto !important;
   }
 }
+
+
+/* ============================================================
+   HOSTOR — BLACK / SILVER EDITION
+   Лёгкие эффекты без постоянных перерисовок и тяжёлого blur.
+   ============================================================ */
+:root {
+  color-scheme: dark;
+  --bg: #090a0c;
+  --surface: #151619;
+  --surface-2: #202226;
+  --border: rgba(224, 228, 235, .10);
+  --border-2: rgba(224, 228, 235, .19);
+  --text: #f1f2f4;
+  --text-dim: #a4a8b0;
+  --text-mute: #747982;
+  --accent: #c4c9d1;
+  --accent-2: #e4e7eb;
+  --radius: 18px;
+}
+html { scroll-behavior: smooth; background: var(--bg); }
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+.sidebar {
+  background: #101114;
+  border-right-color: rgba(220,225,232,.09);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.brand-mark { box-shadow: none; border-color: rgba(230,234,240,.22); }
+.brand-name { color: #f4f5f6; }
+.nav-item {
+  color: #a7abb2;
+  transition: background-color .16s ease, color .16s ease, border-color .16s ease;
+}
+.nav-item:hover {
+  color: #fff;
+  background: #1b1d21;
+  transform: none;
+}
+.nav-item.is-active {
+  color: #fff;
+  background: #25282d;
+  border-color: rgba(220,225,232,.12);
+  box-shadow: inset 2px 0 0 #cbd0d8;
+}
+.nav-item.is-active .nav-icon { color: #e0e3e8; }
+.user-chip {
+  background: #17191d;
+  border-color: rgba(220,225,232,.09);
+}
+.content { background: transparent; }
+.view-eyebrow { color: #aeb3bc; }
+.home-hero {
+  background: linear-gradient(118deg, #202226 0%, #151619 58%, #101114 100%);
+  border-color: rgba(220,225,232,.15);
+  box-shadow: 0 12px 32px rgba(0,0,0,.20);
+}
+.home-hero-img { border-color: rgba(230,234,240,.22); }
+.btn-primary {
+  color: #111214;
+  background: linear-gradient(135deg,#f0f1f3,#b9bec6);
+  box-shadow: none;
+  transition: background-color .16s ease, transform .16s ease;
+}
+.btn-primary:hover { filter: none; background: #fff; transform: translateY(-1px); }
+.btn-ghost {
+  color: #e7e9ed;
+  background: #1b1d21;
+  border-color: rgba(225,229,236,.15);
+}
+.btn-ghost:hover { background: #272a30; border-color: rgba(225,229,236,.28); }
+.home-quick-card, .home-shelf-prot, .prot, .auth-card, .profile-card, .stat-card {
+  background: #151619;
+  border-color: rgba(225,229,236,.10);
+  box-shadow: 0 8px 24px rgba(0,0,0,.16);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.home-quick-card:hover, .track:hover { border-color: rgba(225,229,236,.22); }
+.home-shelf-list .track {
+  background: #191b1f;
+  border-color: rgba(225,229,236,.07);
+}
+.home-shelf-list .track:hover { background: #22252a; }
+.track { transition: background-color .15s ease, border-color .15s ease; }
+.artist-circle { transition: background-color .15s ease; }
+.artist-circle:hover { transform: none; background: #191b1f; }
+.track-cover { border-radius: 9px; }
+.btn-primary:active, .play-btn:active { transform: scale(.98); }
+input, textarea, select {
+  background: #111316 !important;
+  border-color: rgba(225,229,236,.15) !important;
+}
+input:focus, textarea:focus, select:focus {
+  outline: 2px solid rgba(205,211,220,.22);
+  border-color: #aeb4bd !important;
+}
+.auth-card {
+  background: #151619;
+  border-color: rgba(225,229,236,.13);
+}
+.auth-hero-img { box-shadow: none; }
+.auth-tabs { background: #101114; }
+.auth-tab.is-active {
+  background: #292c32;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(225,229,236,.14);
+}
+.profile-card {
+  background: linear-gradient(115deg,#202226,#151619 72%);
+  border-color: rgba(225,229,236,.14);
+}
+.profile-avatar { border-color: rgba(235,238,243,.25); }
+.stat-card { background: #17191d; }
+.legal-card {
+  background: #151619;
+  border-color: rgba(225,229,236,.10);
+}
+.legal-card h3, .legal-number, .legal-card a { color: #d0d4db; }
+.legal-card p, .legal-card li { color: #b7bbc3; }
+.legal-card strong { color: #f1f2f4; }
+.legal-link { background: #25282d; }
+.player {
+  background: rgba(17,18,21,.98);
+  border-color: rgba(225,229,236,.13);
+  box-shadow: 0 10px 32px rgba(0,0,0,.42);
+}
+.play-btn { background: #e6e8ec; color: #111214; }
+.one-audio-fill { background: #d8dce2; }
+.playlist-screen { background: #0c0d0f; }
+.coming-soon-card { background: #151619; }
+
+/* Только короткие переходы и одноразовое появление активного экрана. */
+@keyframes hostor-view-in {
+  from { opacity: .78; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.view.is-active { animation: hostor-view-in .18s ease-out both; }
+button, .nav-item, .user-chip, .track-fav, .track-pl-btn {
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible, [role="button"]:focus-visible, a:focus-visible {
+  outline: 2px solid #cbd0d8;
+  outline-offset: 3px;
+}
+@media (hover: none) {
+  .nav-item:hover, .track:hover, .artist-circle:hover,
+  .btn-primary:hover, .btn-ghost:hover { transform: none; }
+}
+@media (max-width: 900px) {
+  .sidebar { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .content { padding-bottom: 120px; }
+}
+@media (max-width: 600px) {
+  .home-hero { padding: 22px; border-radius: 18px; }
+  .profile-card { background: #17191d; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
