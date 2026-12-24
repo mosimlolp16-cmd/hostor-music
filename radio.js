@@ -317,6 +317,4 @@
       item.addEventListener('click', ensureRadioLoaded);
     }
   });
-
-  ensureRadioLoaded();
 })();

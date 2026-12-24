@@ -2763,3 +2763,105 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* ============================================================
+   HOSTOR PERFORMANCE POLISH
+   Тёмная чёрно-серебристая тема, лёгкие переходы, без дорогих blur.
+   ============================================================ */
+:root {
+  color-scheme: dark;
+  --bg: #090a0c;
+  --surface: #15171a;
+  --surface-2: #202328;
+  --border: rgba(224, 229, 236, .11);
+  --border-2: rgba(224, 229, 236, .2);
+  --text: #f1f3f5;
+  --text-dim: #a7acb4;
+  --text-mute: #747b84;
+  --accent: #c8cdd5;
+  --accent-2: #e6e9ed;
+}
+html { background: var(--bg); scroll-behavior: auto; }
+body { background: var(--bg); color: var(--text); }
+.sidebar { background: #101114; border-right-color: var(--border); }
+.view-eyebrow { color: #b7bdc6; }
+.home-hero {
+  background: linear-gradient(115deg, #25282d 0%, #191c20 58%, #111316 100%);
+  border-color: rgba(225, 230, 237, .17);
+  box-shadow: none;
+}
+.home-hero:hover { border-color: rgba(235, 239, 244, .28); }
+.home-quick-card, .home-shelf-prot, .prot, .auth-card, .profile-card, .stat-card {
+  background: #15171a;
+  border-color: var(--border);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.home-quick-card:hover, .track:hover, .radio-card:hover { border-color: rgba(225, 230, 237, .25); }
+.home-shelf-prot { background: #111316; }
+.home-shelf-list .track { background: #191b1f; border-color: rgba(225,230,237,.07); }
+.home-shelf-list .track:hover { background: #22252a; }
+.nav-item.is-active {
+  color: #fff;
+  background: #25282d;
+  border-color: rgba(225,230,237,.13);
+  box-shadow: inset 2px 0 0 #cbd1d9;
+}
+.nav-item.is-active .nav-icon { color: #e2e6eb; }
+.btn-primary { color: #111316; background: linear-gradient(135deg, #f0f2f4, #b9c0c9); box-shadow: none; }
+.btn-primary:hover { background: #fff; filter: none; }
+.btn-ghost { color: #e9edf1; background: #1c1f24; border-color: var(--border-2); }
+.btn-ghost:hover { background: #282c32; border-color: rgba(230,235,242,.3); }
+input, textarea, select { background: #111316 !important; border-color: var(--border-2) !important; }
+input:focus, textarea:focus, select:focus { outline-color: rgba(210,216,225,.24); border-color: #b9c0c9 !important; }
+.auth-card, .profile-card { background: #15171a; }
+.auth-tabs { background: #101215; }
+.auth-tab.is-active { background: #292d33; box-shadow: inset 0 0 0 1px var(--border-2); }
+.legal-card { background: #15171a; border-color: var(--border); }
+.legal-card h3, .legal-number, .legal-card a { color: #d3d8df; }
+.legal-link { background: #25292f; }
+.player {
+  background: #111316;
+  border-color: var(--border-2);
+  box-shadow: 0 8px 24px rgba(0,0,0,.28);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.play-btn { background: #e6e9ed; color: #111316; }
+.one-audio-fill { background: #d7dce3; }
+.track-fav.is-fav { color: #f0f2f5; background: #292d33; border-color: var(--border-2); }
+
+/* Обложка остаётся атмосферной, но больше не размывает весь экран на GPU. */
+.fs-backdrop { background: #0c0e11; }
+.fs-backdrop-img { inset: 0; filter: none; transform: none; opacity: .13; }
+.fs-backdrop-tint { display: none; }
+.fs-backdrop-vignette { background: linear-gradient(180deg, rgba(7,8,10,.48), rgba(7,8,10,.72)); }
+.fs-close-btn { backdrop-filter: none; -webkit-backdrop-filter: none; background: #202328; }
+.fs-cover-wrap { box-shadow: 0 12px 30px rgba(0,0,0,.28); }
+
+/* Движение короткое и предсказуемое: никаких бесконечных декоративных циклов. */
+.view.is-active { animation: hostor-view-in .16s ease-out both; }
+button, .track, .artist-circle, .user-chip, .radio-card {
+  transition-property: background-color, border-color, color, opacity, transform;
+  transition-duration: .15s;
+  transition-timing-function: ease-out;
+}
+button:active { transform: scale(.985); }
+@media (hover: none) {
+  button:active { transform: none; }
+  .home-hero:hover, .home-quick-card:hover, .home-shelf-list .track:hover { transform: none; }
+}
+@media (max-width: 900px) {
+  .player { left: 10px; right: 10px; bottom: 10px; }
+  .fs-backdrop-img { opacity: .08; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
