@@ -7,7 +7,7 @@
   <meta name="description" content="hostor — музыка, онлайн-радио, плейлисты и личная музыкальная библиотека.">\n  <meta name="theme-color" content="#090a0c">
   <link rel="icon" type="image/jpeg" href="hostor.jfif">
   <link rel="apple-touch-icon" href="hostor.jfif">
-  <link rel="stylesheet" href="styli.css?v=18">
+  <link rel="stylesheet" href="styli.css?v=19">
 </head>
 <body>
 
@@ -109,47 +109,52 @@
         </div>
       </header>
 
-      <!-- Быстрый доступ 2x3 -->
+      <!-- Персональный баннер «Моя волна» -->
+      <section class="home-wave-hero" aria-labelledby="home-wave-heading">
+        <div class="home-wave-copy">
+          <span class="home-wave-kicker"><span class="home-wave-kicker-dot"></span> HOSTOR · PERSONAL RADIO</span>
+          <h2 class="home-wave-title" id="home-wave-heading">Лови своё настроение</h2>
+          <p class="home-wave-description" id="home-wave-description">Персональная музыка, собранная из твоих любимых треков и истории прослушивания.</p>
+        </div>
+        <div class="home-wave-art" aria-hidden="true">
+          <div class="home-wave-orbit"></div>
+          <div class="home-wave-cover home-wave-cover--back"><img src="сансара.png" alt=""></div>
+          <div class="home-wave-cover home-wave-cover--side"><img src="крошка.png" alt=""></div>
+          <div class="home-wave-cover home-wave-cover--front"><img src="моя игра .png" alt=""></div>
+          <div class="home-wave-equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="home-wave-footer">
+          <div class="home-wave-note">Слушай без поиска. Просто нажми и погружайся.</div>
+          <div class="home-wave-action">
+            <div class="home-wave-label">
+              <span>ТВОЯ ПЕРСОНАЛЬНАЯ СТАНЦИЯ</span>
+              <strong>Моя волна</strong>
+              <small id="home-wave-meta">Подбираем звучание для тебя</small>
+            </div>
+            <button class="home-wave-play-btn" id="home-wave-play-btn" type="button" aria-label="Запустить Мою волну">
+              <span class="home-wave-play-icon" id="home-wave-play-icon" aria-hidden="true">▶</span>
+              <span id="home-wave-play-label">Слушать</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Быстрый доступ -->
       <div class="home-quick-grid" id="home-quick-grid">
-        <button class="home-quick-card" type="button" data-home-action="favorites">
-          <img src="hostor.jfif" alt="">
-          <span>Любимые треки</span>
-        </button>
-
-        <button class="home-quick-card" type="button" data-home-action="top">
-          <img src="баста.png" alt="" id="quick-top-img">
-          <span>Топ месяца</span>
-        </button>
-
-        <button class="home-quick-card" type="button" data-nav="radio">
-          <img src="hostor.jfif" alt="">
-          <span>Топ радио</span>
-        </button>
-
-        <button class="home-quick-card" type="button" data-nav="artists">
-          <img src="руки вверх.png" alt="">
-          <span>Артисты</span>
-        </button>
-
-        <button class="home-quick-card" type="button" data-nav="profile">
-          <img src="hostor.jfif" alt="">
-          <span>Плейлисты</span>
-        </button>
-
-        <button class="home-quick-card" type="button" data-home-action="play-all">
-          <img src="моя игра .png" alt="">
-          <span>Слушать всё</span>
-        </button>
+        <button class="home-quick-card" type="button" data-home-action="favorites"><img src="hostor.jfif" alt=""><span>Любимые треки</span></button>
+        <button class="home-quick-card" type="button" data-home-action="top"><img src="баста.png" alt="" id="quick-top-img"><span>Топ месяца</span></button>
+        <button class="home-quick-card" type="button" data-nav="radio"><img src="hostor.jfif" alt=""><span>Топ радио</span></button>
+        <button class="home-quick-card" type="button" data-nav="artists"><img src="руки вверх.png" alt=""><span>Артисты</span></button>
+        <button class="home-quick-card" type="button" data-nav="profile"><img src="hostor.jfif" alt=""><span>Плейлисты</span></button>
+        <button class="home-quick-card" type="button" data-home-action="play-all"><img src="моя игра .png" alt=""><span>Слушать всё</span></button>
       </div>
 
-      <!-- Баннер: Топ месяца -->
-      <div class="home-hero" id="home-hero" role="button" tabindex="0">
+      <!-- Карточка популярного артиста -->
+      <div class="home-hero home-artist-spotlight" id="home-hero" role="button" tabindex="0">
         <div class="home-hero-text">
           <span class="artist-badge">Топ месяца</span>
           <h2 class="home-hero-name" id="hero-artist-name">Баста</h2>
-          <p class="home-hero-desc" id="hero-artist-plays" data-listeners-for="basta">
-            Прослушиваний за месяц: 0
-          </p>
+          <p class="home-hero-desc" id="hero-artist-plays" data-listeners-for="basta">Прослушиваний за месяц: 0</p>
           <span class="home-hero-cta">Открыть артиста →</span>
         </div>
         <img src="баста.png" alt="Баста" class="home-hero-img" id="hero-artist-img">
@@ -877,7 +882,7 @@
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="script.js?v=24"></script>
+<script src="script.js?v=25"></script>
 <script src="radio.js?v=2"></script>
 
 <!-- Интерактив главной: приветствие, фильтры, быстрые плитки -->
