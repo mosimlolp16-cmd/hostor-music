@@ -1118,15 +1118,33 @@ function renderPlaylists() {
     const num = String(idx + 1).padStart(2, '0');
     const cover = getPlaylistCover(pl);
 
-    row.innerHTML = `
-      <span class="track-num">${num}</span>
-      <img class="track-cover" src="${cover}" alt="">
-      <div class="track-info">
-        <p class="track-name">${pl.name}</p>
-        <p class="track-artist">${pl.tracks.length} трек(ов) · плейлист</p>
-      </div>
-      <span class="track-play">▶</span>
-    `;
+    const numberEl = document.createElement('span');
+    numberEl.className = 'track-num';
+    numberEl.textContent = num;
+
+    const coverEl = document.createElement('img');
+    coverEl.className = 'track-cover';
+    coverEl.src = cover;
+    coverEl.alt = '';
+    coverEl.loading = 'lazy';
+
+    const info = document.createElement('div');
+    info.className = 'track-info';
+
+    const nameEl = document.createElement('p');
+    nameEl.className = 'track-name';
+    nameEl.textContent = pl.name;
+
+    const metaEl = document.createElement('p');
+    metaEl.className = 'track-artist';
+    metaEl.textContent = `${pl.tracks.length} трек(ов) · плейлист`;
+
+    const playEl = document.createElement('span');
+    playEl.className = 'track-play';
+    playEl.textContent = '▶';
+
+    info.append(nameEl, metaEl);
+    row.append(numberEl, coverEl, info, playEl);
 
     row.addEventListener('click', () => openPlaylistScreen(pl.id));
     frag.appendChild(row);
