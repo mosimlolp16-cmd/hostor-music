@@ -2468,3 +2468,129 @@ input:focus, textarea:focus, select:focus {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+
+/* HOSTOR MONOCHROME REFRESH 2026 */
+/* Чёрно-серебристая палитра без тяжёлого стекла и цветных свечений. */
+:root {
+  --bg: #08090b;
+  --surface: rgba(255,255,255,.045);
+  --surface-2: rgba(255,255,255,.085);
+  --border: rgba(220,225,232,.12);
+  --border-2: rgba(220,225,232,.22);
+  --text: #f2f3f5;
+  --text-dim: #a7abb2;
+  --text-mute: #747982;
+  --accent: #c5c9d0;
+  --accent-2: #9299a3;
+}
+html { scroll-behavior: smooth; }
+body {
+  background: #08090b;
+  color: var(--text);
+}
+.sidebar {
+  background: #0c0d10;
+  border-right-color: rgba(220,225,232,.10);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.brand-mark { box-shadow: none; }
+.nav-item { transition: background-color .16s ease, color .16s ease, border-color .16s ease; }
+.nav-item:hover { transform: none; background: rgba(255,255,255,.07); }
+.nav-item.is-active {
+  color: #fff;
+  background: linear-gradient(100deg,rgba(210,215,223,.13),rgba(210,215,223,.045));
+  border-color: rgba(220,225,232,.16);
+  box-shadow: inset 2px 0 0 #c6cbd2;
+}
+.nav-item.is-active .nav-icon { color: #e1e4e9; }
+.home-hero {
+  background: linear-gradient(115deg,#24262b 0%,#17191d 58%,#101114 100%);
+  border-color: rgba(220,225,232,.17);
+  box-shadow: 0 10px 28px rgba(0,0,0,.18);
+  transition: border-color .18s ease, transform .18s ease;
+}
+.home-hero:hover { border-color: rgba(235,238,242,.3); transform: translateY(-1px); }
+.home-quick-card, .home-shelf-prot, .prot, .auth-card, .profile-card, .stat-card {
+  background: #14161a;
+  border-color: rgba(220,225,232,.11);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.home-quick-card:hover, .track:hover { border-color: rgba(220,225,232,.24); }
+.home-quick-card { transition: background-color .16s ease,border-color .16s ease; }
+.home-quick-card:hover { background: #1c1f24; }
+.home-shelf-prot { background: #101215; }
+.home-shelf-list .track { background: #17191d; border-color: rgba(220,225,232,.07); }
+.home-shelf-list .track:hover { background: #202329; transform: translateY(-1px); }
+.home-shelf-list .track.is-active { background: #252930; border-color: rgba(220,225,232,.2); }
+.home-shelf-list .track-cover { box-shadow: none; }
+.home-shelf-list .track-fav { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(10,11,13,.9); }
+.btn-primary {
+  color: #101114;
+  background: linear-gradient(115deg,#f0f1f3,#b8bdc5);
+  box-shadow: none;
+  transition: background-color .16s ease, transform .16s ease;
+}
+.btn-primary:hover { filter: none; background: #fff; transform: translateY(-1px); }
+.btn-ghost { background: #1b1e23; border-color: rgba(220,225,232,.16); color: #eef0f3; }
+.btn-ghost:hover { background: #272b32; border-color: rgba(220,225,232,.28); }
+input:focus, textarea:focus, select:focus {
+  outline: 2px solid rgba(220,225,232,.2);
+  border-color: #aeb4bd !important;
+}
+.auth-card { background: linear-gradient(145deg,#1b1e23,#111317); }
+.auth-hero-img { box-shadow: none; }
+.auth-tab.is-active {
+  background: rgba(220,225,232,.12);
+  box-shadow: inset 0 0 0 1px rgba(220,225,232,.16);
+}
+.profile-card {
+  background: linear-gradient(110deg,rgba(220,225,232,.10),rgba(255,255,255,.025));
+  border-color: rgba(220,225,232,.15);
+}
+.profile-avatar { border-color: rgba(220,225,232,.24); }
+.stat-card { background: #15171b; }
+.stat-label { color: #aeb3bc; }
+.legal-card {
+  background: linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
+  border-color: rgba(220,225,232,.11);
+}
+.legal-card h3, .legal-number, .legal-card a { color: #d0d4da; }
+.legal-link { background: rgba(220,225,232,.09); }
+.radio-card { transition: background-color .16s ease,border-color .16s ease; }
+.radio-card:hover { transform: none; background: #202329; border-color: rgba(220,225,232,.24); }
+.player {
+  background: rgba(17,19,23,.98);
+  border-color: rgba(220,225,232,.14);
+  box-shadow: 0 8px 26px rgba(0,0,0,.42);
+}
+.play-btn { background: #e6e8eb; color: #101114; }
+.one-audio-fill { background: #d7dbe0; }
+.track-fav.is-fav { color: #e3e5e8; border-color: rgba(220,225,232,.35); background: rgba(220,225,232,.09); }
+
+/* Короткие анимации только на transform/opacity: без постоянных циклов и размытия. */
+@keyframes hostor-view-in {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.view.is-active { animation: hostor-view-in .18s ease-out both; }
+button, .track, .artist-circle, .user-chip, .playlist-back-btn, .playlist-del-btn {
+  transition-duration: .16s;
+  transition-timing-function: ease-out;
+}
+button:active { transition-duration: .08s; }
+@media (hover: none) {
+  .home-hero:hover, .home-quick-card:hover, .home-shelf-list .track:hover { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
