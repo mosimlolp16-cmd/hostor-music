@@ -39,6 +39,11 @@ const homeHero      = document.getElementById('home-hero');
 const heroArtistName= document.getElementById('hero-artist-name');
 const heroArtistImg = document.getElementById('hero-artist-img');
 const heroArtistPlays = document.getElementById('hero-artist-plays');
+const homeWavePlayBtn = document.getElementById('home-wave-play-btn');
+const homeWavePlayIcon = document.getElementById('home-wave-play-icon');
+const homeWavePlayLabel = document.getElementById('home-wave-play-label');
+const homeWaveMeta = document.getElementById('home-wave-meta');
+const homeWaveDescription = document.getElementById('home-wave-description');
 
 const navItems      = document.querySelectorAll('.nav-item');
 const views         = document.querySelectorAll('.view');
@@ -49,6 +54,9 @@ let currentTrack     = null;
 let currentTrackSlug = null;
 let currentLyrics    = [];
 let lastActiveLine   = -1;
+let waveQueue        = [];
+let waveQueueIndex   = 0;
+let isWaveActive     = false;
 
 const FULL_LISTEN_RATIO = 0.85;
 let currentPlayCounted  = false;
@@ -400,6 +408,7 @@ async function loadFavorites() {
   favoriteSlugs = new Set(local);
   updateFavButtons();
   renderFavoritesList();
+  renderHomeSections();
 
   try {
     const { data: userData } = await sb.auth.getUser();
@@ -446,6 +455,7 @@ async function toggleFavorite(slug) {
   localStorage.setItem('hostor_favorites', JSON.stringify([...favoriteSlugs]));
   updateFavButtons();
   renderFavoritesList();
+  renderHomeSections();
 
   try {
     const { data: userData } = await sb.auth.getUser();
@@ -504,39 +514,110 @@ function renderFavoritesList() {
 /* ============================================================
    ГЛАВНАЯ
    ============================================================ */
+function getWaveRecommendations() {
+  let played = [];
+  try {
+    const stored = JSON.parse(localStorage.getItem('hostor_stats_tracks') || '[]');
+    if (Array.isArray(stored)) played = stored;
+  } catch (_) {}
+
+  const playedSet = new Set(played);
+  const artistAffinity = new Map();
+  const addAffinity = (slug, points) => {
+    const track = getTrackBySlug(slug);
+    if (track) artistAffinity.set(track.artistId, (artistAffinity.get(track.artistId) || 0) + points);
+  };
+
+  favoriteSlugs.forEach(slug => addAffinity(slug, 3));
+  played.forEach(slug => addAffinity(slug, 1));
+  if (currentTrack) addAffinity(currentTrack.slug, 1);
+
+  return ALL_TRACKS.map((track, index) => {
+    const affinity = artistAffinity.get(track.artistId) || 0;
+    const score = affinity * 100 +
+      (favoriteSlugs.has(track.slug) ? 40 : 0) +
+      (playedSet.has(track.slug) ? 8 : 0) +
+      Math.min(track.plays || 0, 999) / 100;
+    return { track, index, score };
+  }).sort((a, b) => b.score - a.score || a.index - b.index).map(item => item.track);
+}
+
+function updateWaveMeta() {
+  const tracks = getWaveRecommendations();
+  let hasTasteData = favoriteSlugs.size > 0;
+  if (!hasTasteData) {
+    try {
+      const played = JSON.parse(localStorage.getItem('hostor_stats_tracks') || '[]');
+      hasTasteData = Array.isArray(played) && played.length > 0;
+    } catch (_) {}
+  }
+  if (homeWaveMeta) {
+    const countLabel = tracks.length === 1 ? '1 трек' : `${tracks.length} треков`;
+    homeWaveMeta.textContent = tracks.length
+      ? `${countLabel} · ${hasTasteData ? 'по твоим вкусам' : 'популярная подборка'}`
+      : 'Музыка скоро появится';
+  }
+  if (homeWaveDescription) {
+    homeWaveDescription.textContent = hasTasteData
+      ? 'Подборка на основе любимых треков и того, что ты уже слушал.'
+      : 'Начнём с популярных треков, а дальше волна подстроится под твои вкусы.';
+  }
+}
+
 function renderHomeSections() {
   const forYouEl = document.getElementById('home-for-you');
   const popularEl = document.getElementById('home-popular');
   if (!forYouEl || !popularEl) return;
 
   const sortedByPlays = [...ALL_TRACKS].sort((a, b) => (b.plays || 0) - (a.plays || 0));
-
   const popFrag = document.createDocumentFragment();
   sortedByPlays.forEach(t => popFrag.appendChild(createTrackElement(t)));
   popularEl.innerHTML = '';
   popularEl.appendChild(popFrag);
 
-  const played = JSON.parse(localStorage.getItem('hostor_stats_tracks') || '[]');
-  const likedArtists = new Set();
-  ALL_TRACKS.forEach(t => {
-    if (favoriteSlugs.has(t.slug) || played.includes(t.slug)) {
-      likedArtists.add(t.artistId);
-    }
-  });
-
-  let recs = ALL_TRACKS.filter(t => likedArtists.has(t.artistId));
-  if (!recs.length) recs = sortedByPlays;
-  recs = [...recs].sort((a, b) => (b.plays || 0) - (a.plays || 0));
-
+  const recs = getWaveRecommendations();
   const forYouFrag = document.createDocumentFragment();
   recs.forEach(t => forYouFrag.appendChild(createTrackElement(t)));
   forYouEl.innerHTML = '';
   forYouEl.appendChild(forYouFrag);
 
+  updateWaveMeta();
   updateFavButtons();
   renderTopArtist();
 }
 
+function syncWaveButton() {
+  if (!homeWavePlayBtn) return;
+  const playing = isWaveActive && !audio.paused;
+  homeWavePlayBtn.classList.toggle('is-playing', playing);
+  homeWavePlayBtn.setAttribute('aria-label',
+    playing ? 'Поставить Мою волну на паузу' :
+    (isWaveActive ? 'Продолжить Мою волну' : 'Запустить Мою волну')
+  );
+  if (homeWavePlayIcon) homeWavePlayIcon.textContent = playing ? 'Ⅱ' : '▶';
+  if (homeWavePlayLabel) homeWavePlayLabel.textContent =
+    playing ? 'Пауза' : (isWaveActive ? 'Продолжить' : 'Слушать');
+}
+
+function startMyWave() {
+  if (isWaveActive && currentTrack && audio.src) {
+    if (audio.paused) audio.play().catch(() => syncWaveButton());
+    else audio.pause();
+    syncWaveButton();
+    return;
+  }
+  waveQueue = getWaveRecommendations();
+  if (!waveQueue.length) {
+    syncWaveButton();
+    return;
+  }
+  waveQueueIndex = 0;
+  isWaveActive = true;
+  loadTrack(waveQueue[0], true, true);
+  syncWaveButton();
+}
+
+homeWavePlayBtn?.addEventListener('click', startMyWave);
 /* ============================================================
    СТАТИСТИКА ПРОФИЛЯ
    ============================================================ */
@@ -896,7 +977,17 @@ function stopLyricsLoop() {
 /* ============================================================
    ЗАГРУЗКА ТРЕКА
    ============================================================ */
-function loadTrack(track, autoplay = true) {
+function loadTrack(track, autoplay = true, fromWave = false) {
+  if (fromWave) {
+    const queueIndex = waveQueue.findIndex(item => item.slug === track.slug);
+    if (queueIndex >= 0) waveQueueIndex = queueIndex;
+    isWaveActive = true;
+  } else {
+    isWaveActive = false;
+    waveQueue = [];
+    waveQueueIndex = 0;
+  }
+  syncWaveButton();
   setPlaybackMotion(false);
   currentTrack = track;
   currentTrackSlug = track.slug;
@@ -947,6 +1038,11 @@ document.addEventListener('click', (e) => {
   const slug = el.dataset.trackSlug;
   const track = getTrackBySlug(slug);
   if (!track) return;
+
+  isWaveActive = false;
+  waveQueue = [];
+  waveQueueIndex = 0;
+  syncWaveButton();
 
   if (currentTrack && currentTrack.slug === track.slug) {
     audio.paused ? audio.play() : audio.pause();
@@ -1023,6 +1119,7 @@ function setPlaybackMotion(isPlaying) {
 audio.addEventListener('playing', () => {
   setPlaybackMotion(true);
   setPlayIcons(true);
+  syncWaveButton();
   if (player.classList.contains('is-expanded')) startLyricsLoop();
 
   if (!secondCounter) {
@@ -1035,6 +1132,7 @@ audio.addEventListener('playing', () => {
 
 audio.addEventListener('play', () => {
   setPlayIcons(true);
+  syncWaveButton();
   if (player.classList.contains('is-expanded')) startLyricsLoop();
   if (audio.currentTime < 1) {
     currentPlayCounted = false;
@@ -1044,6 +1142,7 @@ audio.addEventListener('play', () => {
 audio.addEventListener('pause', () => {
   setPlaybackMotion(false);
   setPlayIcons(false);
+  syncWaveButton();
   stopLyricsLoop();
   if (secondCounter) {
     clearInterval(secondCounter);
@@ -1052,8 +1151,15 @@ audio.addEventListener('pause', () => {
 });
 
 audio.addEventListener('ended', () => {
+  if (isWaveActive && waveQueue.length) {
+    waveQueueIndex = (waveQueueIndex + 1) % waveQueue.length;
+    loadTrack(waveQueue[waveQueueIndex], true, true);
+    return;
+  }
+
   setPlaybackMotion(false);
   setPlayIcons(false);
+  syncWaveButton();
   stopLyricsLoop();
   if (secondCounter) {
     clearInterval(secondCounter);
