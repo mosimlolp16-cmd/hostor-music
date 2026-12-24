@@ -4,10 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>hostor — музыка и радио</title>
-  <meta name="description" content="hostor — музыка, онлайн-радио, плейлисты и личная музыкальная библиотека.">\n  <meta name="theme-color" content="#090a0c">
+  <meta name="description" content="hostor — музыка, онлайн-радио, плейлисты и личная музыкальная библиотека.">
+  <meta name="theme-color" content="#090a0c">
   <link rel="icon" type="image/jpeg" href="hostor.jfif">
   <link rel="apple-touch-icon" href="hostor.jfif">
-  <link rel="stylesheet" href="styli.css?v=20">
+  <link rel="stylesheet" href="styli.css?v=21">
 </head>
 <body>
 
@@ -92,99 +93,76 @@
   <!-- ================= КОНТЕНТ ================= -->
   <main class="content">
 
-    <!-- ===== ГЛАВНАЯ: HOSTOR LISTENING LOUNGE ===== -->
-    <section class="view is-active home-view" data-view="home">
-      <header class="home-top home-top-redesign">
-        <div class="home-greeting-wrap">
-          <p class="view-eyebrow" id="home-greeting">ТВОЁ МУЗЫКАЛЬНОЕ ПРОСТРАНСТВО</p>
-          <h1 class="view-title">Почувствуй <span>момент.</span></h1>
-          <p class="home-intro">Музыка, которая попадает точно в настроение.</p>
+    <!-- ===== ГЛАВНАЯ: HOSTOR / SILVER EDITION ===== -->
+    <section class="view is-active home-view home-rebuilt" data-view="home">
+      <header class="home-masthead">
+        <div>
+          <p class="home-overline" id="home-greeting">ТВОЯ МУЗЫКАЛЬНАЯ СРЕДА</p>
+          <h1 class="home-display-title">Слушай.<br><span>Чувствуй.</span></h1>
+          <p class="home-lead">Треки, к которым хочется возвращаться.</p>
         </div>
-        <div class="home-chips" id="home-chips" aria-label="Фильтр главной">
-          <button class="home-chip is-active" type="button" data-home-filter="all">Всё</button>
-          <button class="home-chip" type="button" data-home-filter="music">Музыка</button>
-          <button class="home-chip" type="button" data-home-filter="artists">Артисты</button>
-          <button class="home-chip" type="button" data-home-filter="playlists">Плейлисты</button>
-        </div>
+        <div class="home-edition-mark" aria-hidden="true"><span>H</span><i>HOSTOR<br>LISTENING CLUB</i></div>
       </header>
 
-      <section class="home-wave-hero home-wave-hero-redesign" aria-labelledby="home-wave-heading">
-        <div class="home-wave-glow" aria-hidden="true"></div>
-        <div class="home-wave-copy">
-          <span class="home-wave-kicker"><span class="home-wave-kicker-dot"></span> HOSTOR ORIGINAL · PERSONAL RADIO</span>
-          <p class="home-wave-overline">ТВОЯ МУЗЫКА. ТВОЙ РИТМ.</p>
-          <h2 class="home-wave-title" id="home-wave-heading">Включи свою<br><em>волну.</em></h2>
-          <p class="home-wave-description" id="home-wave-description">Персональная подборка из любимых треков и музыки, которая может тебе понравиться.</p>
-          <div class="home-wave-footer">
-            <div class="home-wave-action">
-              <div class="home-wave-label">
-                <span>ПЕРСОНАЛЬНОЕ РАДИО</span>
-                <strong>Моя волна</strong>
-                <small id="home-wave-meta">Подбираем звучание для тебя</small>
-              </div>
-              <button class="home-wave-play-btn" id="home-wave-play-btn" type="button" aria-label="Запустить Мою волну">
-                <span class="home-wave-play-icon" id="home-wave-play-icon" aria-hidden="true">▶</span>
-                <span id="home-wave-play-label">Слушать</span>
-              </button>
-            </div>
+      <section class="home-wave-panel" aria-labelledby="home-wave-heading">
+        <div class="home-wave-panel-main">
+          <div class="home-live-line"><span class="home-live-dot"></span> ПЕРСОНАЛЬНОЕ РАДИО</div>
+          <p class="home-wave-caption">СОБРАНО ПОД ТВОЙ ВКУС</p>
+          <h2 id="home-wave-heading">Моя<br><span>волна.</span></h2>
+          <p class="home-wave-description" id="home-wave-description">Музыка, выбранная по твоим любимым трекам и истории прослушивания.</p>
+          <div class="home-wave-controls">
+            <button class="home-wave-play-btn" id="home-wave-play-btn" type="button" aria-label="Запустить Мою волну">
+              <span class="home-wave-play-icon" id="home-wave-play-icon" aria-hidden="true">▶</span>
+              <span id="home-wave-play-label">Слушать волну</span>
+            </button>
+            <span class="home-wave-meta" id="home-wave-meta">Подбираем звучание</span>
           </div>
         </div>
-        <div class="home-wave-art" aria-hidden="true">
-          <div class="home-wave-orbit home-wave-orbit-one"></div>
-          <div class="home-wave-orbit home-wave-orbit-two"></div>
-          <div class="home-wave-vinyl"></div>
-          <div class="home-wave-cover home-wave-cover--back"><img src="сансара.png" alt=""></div>
-          <div class="home-wave-cover home-wave-cover--side"><img src="крошка.png" alt=""></div>
-          <div class="home-wave-cover home-wave-cover--front"><img src="моя игра .png" alt=""></div>
-          <div class="home-wave-equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <span class="home-wave-art-caption">SOUND THAT FEELS LIKE YOU</span>
+        <div class="home-wave-panel-visual" aria-hidden="true">
+          <div class="home-wave-visual-ring ring-a"></div>
+          <div class="home-wave-visual-ring ring-b"></div>
+          <div class="home-wave-monogram">H<span>·</span></div>
+          <div class="home-wave-spectrum"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <span class="home-wave-visual-note">YOUR FREQUENCY / 001</span>
         </div>
+        <div class="home-panel-index">01 <span>/ 04</span></div>
       </section>
 
-      <section class="home-quick-area" aria-label="Быстрый доступ">
-        <div class="home-section-head home-quick-heading">
-          <h2 class="section-title">Твоя библиотека</h2>
-          <span class="home-section-sub">Всё нужное рядом</span>
-        </div>
-        <div class="home-quick-grid home-quick-grid-redesign" id="home-quick-grid">
-          <button class="home-quick-card" type="button" data-home-action="favorites"><span class="home-quick-icon">♡</span><span>Любимые треки</span><i>↗</i></button>
-          <button class="home-quick-card" type="button" data-home-action="top"><span class="home-quick-icon">✦</span><span>Топ месяца</span><i>↗</i></button>
-          <button class="home-quick-card" type="button" data-nav="radio"><span class="home-quick-icon">◉</span><span>Радио</span><i>↗</i></button>
-          <button class="home-quick-card" type="button" data-nav="artists"><span class="home-quick-icon">♫</span><span>Артисты</span><i>↗</i></button>
-          <button class="home-quick-card" type="button" data-nav="profile"><span class="home-quick-icon">▤</span><span>Плейлисты</span><i>↗</i></button>
-          <button class="home-quick-card" type="button" data-home-action="play-all"><span class="home-quick-icon">▶</span><span>Слушать всё</span><i>↗</i></button>
-        </div>
+      <section class="home-shortcuts" aria-label="Быстрый доступ">
+        <a class="home-shortcut" href="#" data-nav="radio"><span class="home-shortcut-number">01</span><span class="home-shortcut-title">Радио</span><span class="home-shortcut-arrow">↗</span></a>
+        <a class="home-shortcut" href="#" data-nav="artists"><span class="home-shortcut-number">02</span><span class="home-shortcut-title">Артисты</span><span class="home-shortcut-arrow">↗</span></a>
+        <a class="home-shortcut" href="#" data-nav="profile"><span class="home-shortcut-number">03</span><span class="home-shortcut-title">Твоя коллекция</span><span class="home-shortcut-arrow">↗</span></a>
       </section>
 
-      <section class="home-section home-section-redesign" data-home-section="music">
-        <div class="home-section-head">
-          <div><p class="home-section-kicker">ОТКРЫТИЯ</p><h2 class="section-title">Для тебя</h2></div>
-          <span class="home-section-sub">Подборка под твой вкус</span>
+      <section class="home-content-section home-recommendations">
+        <div class="home-section-heading">
+          <div><p class="home-overline">ПЕРСОНАЛЬНЫЙ ВЫБОР</p><h2>Подобрано <span>для тебя</span></h2></div>
+          <span class="home-section-index">02 / DISCOVER</span>
         </div>
-        <div class="prot home-shelf-prot"><div class="track-list home-shelf-list" id="home-for-you"></div></div>
+        <div class="home-track-surface"><div class="track-list" id="home-for-you"></div></div>
       </section>
 
-      <section class="home-feature-row" data-home-section="artists">
-        <div class="home-feature-copy">
-          <p class="home-section-kicker">АРТИСТ МЕСЯЦА</p>
-          <span class="artist-badge">В центре внимания</span>
-          <h2 class="home-hero-name" id="hero-artist-name">Баста</h2>
-          <p class="home-hero-desc" id="hero-artist-plays" data-listeners-for="basta">Прослушиваний за месяц: 0</p>
-          <span class="home-hero-cta">Открыть артиста <b>↗</b></span>
+      <section class="home-artist-feature">
+        <div class="home-artist-feature-copy">
+          <p class="home-overline">В ФОКУСЕ · АРТИСТ МЕСЯЦА</p>
+          <h2 id="hero-artist-name">Баста</h2>
+          <p id="hero-artist-plays" data-listeners-for="basta">Прослушиваний за месяц: 0</p>
+          <span class="home-artist-link">Исследовать артиста <b>↗</b></span>
         </div>
-        <div class="home-feature-image"><img src="баста.png" alt="Баста" class="home-hero-img" id="hero-artist-img"></div>
-        <div class="home-feature-index">01 <span>/ 03</span></div>
-        <button class="home-feature-hitarea" id="home-hero" type="button" aria-label="Открыть артиста месяца"></button>
+        <div class="home-artist-portrait"><img src="баста.png" alt="Баста" class="home-hero-img" id="hero-artist-img"></div>
+        <span class="home-artist-side-label">FEATURED ARTIST / 03</span>
+        <button class="home-artist-hitarea" id="home-hero" type="button" aria-label="Открыть артиста месяца"></button>
       </section>
 
-      <section class="home-section home-section-redesign" data-home-section="music">
-        <div class="home-section-head">
-          <div><p class="home-section-kicker">СЕЙЧАС СЛУШАЮТ</p><h2 class="section-title">В тренде</h2></div>
-          <span class="home-section-sub">Популярное в Hostor</span>
+      <section class="home-content-section home-trending">
+        <div class="home-section-heading">
+          <div><p class="home-overline">ВЫБОР СООБЩЕСТВА</p><h2>Сейчас <span>слушают</span></h2></div>
+          <span class="home-section-index">04 / TRENDING</span>
         </div>
-        <div class="prot home-shelf-prot"><div class="track-list home-shelf-list" id="home-popular"></div></div>
+        <div class="home-track-surface"><div class="track-list" id="home-popular"></div></div>
       </section>
-      <div class="home-bottom-note"><span>HOSTOR</span><i>Музыка ближе, чем кажется.</i></div>
+
+      <footer class="home-signature"><span>HOSTOR</span><i>Музыка без лишнего шума.</i><span>EST. 2025</span></footer>
     </section>
 
     <!-- ===== РАДИО ===== -->
