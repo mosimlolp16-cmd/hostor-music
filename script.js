@@ -69,7 +69,10 @@ function switchView(viewName) {
   );
   if (viewName === 'artists') showArtistGrid();
   if (viewName === 'profile') updateProfileStats();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({
+    top: 0,
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+  });
 }
 
 navItems.forEach(item => item.addEventListener('click', () => switchView(item.dataset.view)));
@@ -894,6 +897,7 @@ function stopLyricsLoop() {
    ЗАГРУЗКА ТРЕКА
    ============================================================ */
 function loadTrack(track, autoplay = true) {
+  setPlaybackMotion(false);
   currentTrack = track;
   currentTrackSlug = track.slug;
   currentPlayCounted = false;
@@ -1000,10 +1004,24 @@ fsBar?.addEventListener('click', (e) => {
   audio.currentTime = ratio * audio.duration;
 });
 
+
+/* Синхронизация визуального состояния с реальным аудио. */
+function setPlaybackMotion(isPlaying) {
+  player.classList.toggle('is-playing', Boolean(isPlaying));
+  const activeSlug = currentTrack ? currentTrack.slug : null;
+  document.querySelectorAll('.track').forEach(row => {
+    row.classList.toggle(
+      'is-playing',
+      Boolean(isPlaying && activeSlug && row.dataset.trackSlug === activeSlug)
+    );
+  });
+}
+
 /* ============================================================
    АУДИО-СОБЫТИЯ
    ============================================================ */
 audio.addEventListener('playing', () => {
+  setPlaybackMotion(true);
   setPlayIcons(true);
   if (player.classList.contains('is-expanded')) startLyricsLoop();
 
@@ -1024,6 +1042,7 @@ audio.addEventListener('play', () => {
 });
 
 audio.addEventListener('pause', () => {
+  setPlaybackMotion(false);
   setPlayIcons(false);
   stopLyricsLoop();
   if (secondCounter) {
@@ -1033,6 +1052,7 @@ audio.addEventListener('pause', () => {
 });
 
 audio.addEventListener('ended', () => {
+  setPlaybackMotion(false);
   setPlayIcons(false);
   stopLyricsLoop();
   if (secondCounter) {
