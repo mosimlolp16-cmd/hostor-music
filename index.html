@@ -1,62 +1,37 @@
 <!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080808">
-  <meta name="description" content="Hostor — твоя музыка и твой аккаунт.">
-  <title>Hostor</title>
-  <link rel="stylesheet" href="auth.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script defer src="auth.js"></script>
-</head>
-<body>
-  <div class="page-shell">
-    <main class="main-layout">
-      <div class="visual" aria-hidden="true"><img id="statue-art" alt="" class="statue-art"></div>
-      <section class="auth-panel" aria-label="Аккаунт Hostor">
-        <section class="auth-screen" id="choice-screen" aria-labelledby="choice-title">
-          <div class="landing-brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Hostor</span></div>
-          <p class="landing-tagline">Музыка. Без границ.</p>
-          <div class="choice-list">
-            <button class="choice-button" id="login-choice" type="button"><span>Войти</span></button>
-            <button class="choice-button choice-secondary" id="register-choice" type="button"><span>Создать</span></button>
-          </div>
-          <p class="landing-legal">Продолжая, вы соглашаетесь с <a href="privacy.html">Политикой конфиденциальности</a>.</p>
-        </section>
-
-        <section class="auth-screen" id="phone-screen" aria-labelledby="phone-title" hidden>
-          <div class="screen-toolbar"><button class="back-button" id="back-to-choice" type="button">← Назад</button></div>
-          <p class="screen-overline">HOSTOR</p><h1 id="phone-title">Регистрация</h1><p class="screen-copy" id="phone-description"></p>
-          <form id="phone-form" class="auth-form" novalidate>
-            <div class="field-group" id="name-group"><label for="display-name">Имя или ник</label><input id="display-name" name="name" type="text" placeholder="Твоё имя" autocomplete="nickname" minlength="2" maxlength="40"></div>
-            <div class="field-group"><label for="phone-number">Номер телефона</label><input id="phone-number" name="phone" type="tel" placeholder="+358 40 123 4567" autocomplete="tel" inputmode="tel" maxlength="24" required></div>
-            <label class="consent-row" id="consent-row" for="privacy-consent"><input id="privacy-consent" type="checkbox"><span>Соглашаюсь с <a href="privacy.html">Политикой конфиденциальности</a>.</span></label>
-            <p class="form-message" id="phone-error" role="alert" aria-live="polite"></p>
-            <button class="primary-button" id="request-code" type="submit"><span>Продолжить</span><span aria-hidden="true">→</span></button>
-          </form>
-        </section>
-
-        <section class="auth-screen" id="otp-screen" aria-labelledby="otp-title" hidden>
-          <div class="screen-toolbar"><button class="back-button" id="back-to-phone" type="button">← Изменить номер</button></div>
-          <p class="screen-overline">ПОДТВЕРЖДЕНИЕ</p><h1 id="otp-title">Введите код.</h1><p class="screen-copy">Отправили SMS на <strong id="sent-phone" class="phone-highlight"></strong>.</p>
-          <form id="otp-form" class="auth-form" novalidate>
-            <div class="field-group"><label for="otp-code">Код из SMS</label><input id="otp-code" name="code" class="otp-input" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" placeholder="000000" required></div>
-            <p class="form-message" id="otp-error" role="alert" aria-live="polite"></p>
-            <button class="primary-button" id="verify-code" type="submit"><span>Подтвердить</span><span aria-hidden="true">→</span></button>
-          </form>
-          <div class="resend-row"><span>Не пришло SMS?</span><button class="text-button" id="resend-code" type="button" disabled>Повторить через 60 сек.</button></div>
-        </section>
-
-        <section class="auth-screen success-screen" id="success-screen" aria-labelledby="success-title" hidden>
-          <div class="success-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-          <p class="screen-overline">HOSTOR</p><h1 id="success-title">Готово.</h1><p class="screen-copy">Аккаунт подтверждён.</p>
-          <div class="account-summary"><strong id="account-name">Пользователь</strong><span id="account-phone"></span></div>
-          <p class="form-message" id="success-error" role="alert" aria-live="polite"></p><button class="secondary-button" id="sign-out" type="button">Выйти из аккаунта</button>
-        </section>
-        <footer class="panel-footer"><span>© HOSTOR 2026</span><a href="privacy.html">Конфиденциальность ↗</a></footer>
-      </section>
-    </main>
-  </div>
-</body>
-</html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#080808">
+<meta name="description" content="Hostor — твоя музыка и твой аккаунт."><title>Hostor</title>
+<link rel="stylesheet" href="auth.css"><link rel="stylesheet" href="auth-overrides.css">
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="auth.js"></script>
+</head><body><div class="page-shell"><main class="main-layout">
+<div class="visual" aria-hidden="true"><img id="statue-art" alt="" class="statue-art"></div>
+<section class="auth-panel" aria-label="Аккаунт Hostor">
+<section class="auth-screen" id="choice-screen" aria-labelledby="choice-title">
+<div class="landing-brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Hostor</span></div>
+<p class="landing-tagline">Музыка. Без границ.</p>
+<div class="choice-list"><button class="choice-button" id="login-choice" type="button"><span>Войти</span></button><button class="choice-button choice-secondary" id="register-choice" type="button"><span>Создать</span></button></div>
+<p class="landing-legal">Продолжая, вы соглашаетесь с <a href="privacy.html">Политикой конфиденциальности</a>.</p>
+</section>
+<section class="auth-screen" id="phone-screen" aria-labelledby="phone-title" hidden>
+<div class="screen-toolbar"><button class="back-button" id="back-to-choice" type="button">← Назад</button></div><p class="screen-overline">HOSTOR</p><h1 id="phone-title">Регистрация</h1><p class="screen-copy" id="phone-description"></p>
+<form id="phone-form" class="auth-form" novalidate>
+<div class="field-group" id="name-group"><label for="display-name">Имя или ник</label><input id="display-name" name="name" type="text" placeholder="Твоё имя" autocomplete="nickname" minlength="2" maxlength="40"></div>
+<div class="field-group"><label for="phone-number">Номер телефона</label><input id="phone-number" name="phone" type="tel" placeholder="+358 40 123 4567" autocomplete="tel" inputmode="tel" maxlength="24" required></div>
+<label class="consent-row" id="consent-row" for="privacy-consent"><input id="privacy-consent" type="checkbox"><span>Соглашаюсь с <a href="privacy.html">Политикой конфиденциальности</a>.</span></label>
+<p class="form-message" id="phone-error" role="alert" aria-live="polite"></p><button class="primary-button" id="request-code" type="submit"><span>Продолжить</span><span aria-hidden="true">→</span></button>
+</form></section>
+<section class="auth-screen" id="otp-screen" aria-labelledby="otp-title" hidden>
+<div class="screen-toolbar"><button class="back-button" id="back-to-phone" type="button">← Изменить номер</button></div><p class="screen-overline">ПОДТВЕРЖДЕНИЕ</p><h1 id="otp-title">Введите код.</h1><p class="screen-copy">Отправили SMS на <strong id="sent-phone" class="phone-highlight"></strong>.</p>
+<form id="otp-form" class="auth-form" novalidate><div class="field-group"><label for="otp-code">Код из SMS</label><input id="otp-code" name="code" class="otp-input" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" placeholder="000000" required></div>
+<p class="form-message" id="otp-error" role="alert" aria-live="polite"></p><button class="primary-button" id="verify-code" type="submit"><span>Подтвердить</span><span aria-hidden="true">→</span></button></form>
+<div class="resend-row"><span>Не пришло SMS?</span><button class="text-button" id="resend-code" type="button" disabled>Повторить через 60 сек.</button></div></section>
+<section class="auth-screen success-screen" id="success-screen" aria-labelledby="success-title" hidden>
+<div class="success-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<p class="screen-overline">HOSTOR</p><h1 id="success-title">Готово.</h1><p class="screen-copy">Аккаунт подтверждён.</p><div class="account-summary"><strong id="account-name">Пользователь</strong><span id="account-phone"></span></div>
+<p class="form-message" id="success-error" role="alert" aria-live="polite"></p><button class="secondary-button" id="sign-out" type="button">Выйти из аккаунта</button></section>
+<footer class="panel-footer"><span>© HOSTOR 2026</span><a href="privacy.html">Конфиденциальность ↗</a></footer>
+</section></main></div>
+<script>
+fetch('assets/hostor-statue.jpg.b64').then(r=>{if(!r.ok)throw Error('art');return r.text()}).then(b64=>{document.getElementById('statue-art').src='data:image/jpeg;base64,'+b64.trim()}).catch(()=>{});
+</script></body></html>
