@@ -3,178 +3,116 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#070707">
-  <meta name="description" content="Hostor — вход и регистрация в музыкальном пространстве.">
-  <title>Hostor — вход и регистрация</title>
+  <meta name="theme-color" content="#080808">
+  <meta name="description" content="Hostor — твоя музыка и твой аккаунт.">
+  <title>Hostor</title>
   <link rel="stylesheet" href="auth.css">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="auth.js"></script>
 </head>
 <body>
-  <div class="ambient ambient-one" aria-hidden="true"></div>
-  <div class="ambient ambient-two" aria-hidden="true"></div>
-
   <div class="page-shell">
     <header class="topbar">
-      <a class="brand" href="index.html" aria-label="Hostor — главная">
-        <span class="brand-mark" aria-hidden="true">
-          <i></i><i></i><i></i><i></i><i></i>
-        </span>
-        <span class="brand-name">HOSTOR</span>
+      <a class="brand" href="index.html" aria-label="Hostor">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span>HOSTOR</span>
       </a>
-      <span class="topbar-note">YOUR MUSIC. YOUR SPACE.</span>
     </header>
 
     <main class="main-layout">
-      <section class="intro" aria-labelledby="intro-title">
-        <p class="eyebrow"><span class="live-dot"></span> МУЗЫКАЛЬНОЕ ПРОСТРАНСТВО</p>
-        <h1 id="intro-title">Музыка<br>начинается<br><span>с тебя.</span></h1>
-        <p class="intro-copy">Один аккаунт для твоей музыки, любимых треков и личной коллекции. Вход без паролей — по номеру телефона.</p>
-
-        <div class="sound-card" aria-hidden="true">
-          <div class="sound-card-top">
-            <span>HOSTOR FREQUENCY</span>
-            <span>01 — 06</span>
-          </div>
-          <div class="waveform">
-            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-          </div>
-          <div class="sound-card-bottom">
-            <span>ТВОЙ РИТМ</span>
-            <span class="sound-status">СОЗДАЙ СВОЙ ПРОФИЛЬ</span>
-          </div>
+      <div class="visual" aria-hidden="true">
+        <div class="visual-orbit orbit-one"></div>
+        <div class="visual-orbit orbit-two"></div>
+        <div class="visual-orbit orbit-three"></div>
+        <div class="visual-core">
+          <div class="visual-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         </div>
+      </div>
 
-        <div class="intro-meta">
-          <span>01 / ACCOUNT</span>
-          <span>BLACK &amp; WHITE EDITION</span>
-        </div>
-      </section>
-
-      <section class="auth-panel" aria-label="Авторизация Hostor">
-        <div class="panel-topline">
-          <span class="panel-label">HOSTOR <span>/</span> ACCOUNT</span>
-          <span class="secure-label">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            ЗАЩИЩЁННЫЙ ДОСТУП
-          </span>
-        </div>
-
-        <div class="panel-divider"></div>
-
+      <section class="auth-panel" aria-label="Аккаунт Hostor">
         <section class="auth-screen" id="choice-screen" aria-labelledby="choice-title">
-          <div class="step-line"><span>01</span><span class="step-track"></span><span>03</span></div>
-          <p class="screen-kicker">РАДЫ ТЕБЯ ВИДЕТЬ</p>
-          <h2 id="choice-title">С чего начнём?</h2>
-          <p class="screen-copy">Выбери действие. Для входа и регистрации понадобится только номер телефона.</p>
-
+          <div class="panel-symbol" aria-hidden="true">
+            <span class="brand-mark"><i></i><i></i><i></i><i></i><i></i></span>
+          </div>
+          <p class="screen-overline">HOSTOR</p>
+          <h1 id="choice-title">Добро пожаловать.</h1>
           <div class="choice-list">
             <button class="choice-button" id="register-choice" type="button">
-              <span class="choice-index">01</span>
-              <span class="choice-text"><strong>Регистрация</strong><small>Создать новый аккаунт</small></span>
-              <span class="choice-arrow" aria-hidden="true">↗</span>
+              <span>Создать аккаунт</span><span class="choice-arrow" aria-hidden="true">↗</span>
             </button>
-            <button class="choice-button" id="login-choice" type="button">
-              <span class="choice-index">02</span>
-              <span class="choice-text"><strong>Вход</strong><small>У меня уже есть аккаунт</small></span>
-              <span class="choice-arrow" aria-hidden="true">↗</span>
+            <button class="choice-button choice-secondary" id="login-choice" type="button">
+              <span>Войти</span><span class="choice-arrow" aria-hidden="true">→</span>
             </button>
           </div>
-          <p class="screen-footnote">Продолжая, ты сможешь подтвердить номер одноразовым SMS-кодом.</p>
         </section>
 
         <section class="auth-screen" id="phone-screen" aria-labelledby="phone-title" hidden>
           <div class="screen-toolbar">
-            <button class="back-button" id="back-to-choice" type="button"><span aria-hidden="true">←</span> Назад</button>
-            <span class="step-label">02 / 03</span>
+            <button class="back-button" id="back-to-choice" type="button">← Назад</button>
           </div>
-          <p class="screen-kicker">ТВОЙ НОМЕР — ТВОЙ ДОСТУП</p>
-          <h2 id="phone-title">Регистрация</h2>
-          <p class="screen-copy" id="phone-description">Укажи имя и номер телефона. Мы отправим код для подтверждения.</p>
-
+          <p class="screen-overline">HOSTOR</p>
+          <h1 id="phone-title">Регистрация</h1>
+          <p class="screen-copy" id="phone-description"></p>
           <form id="phone-form" class="auth-form" novalidate>
             <div class="field-group" id="name-group">
               <label for="display-name">Имя или ник</label>
-              <input id="display-name" name="name" type="text" placeholder="Как к тебе обращаться" autocomplete="nickname" minlength="2" maxlength="40">
+              <input id="display-name" name="name" type="text" placeholder="Твоё имя" autocomplete="nickname" minlength="2" maxlength="40">
             </div>
-
             <div class="field-group">
               <label for="phone-number">Номер телефона</label>
               <input id="phone-number" name="phone" type="tel" placeholder="+358 40 123 4567" autocomplete="tel" inputmode="tel" maxlength="24" required>
-              <span class="field-hint">Укажи номер вместе с кодом страны, начиная с «+».</span>
             </div>
-
             <label class="consent-row" id="consent-row" for="privacy-consent">
               <input id="privacy-consent" type="checkbox">
-              <span>Я соглашаюсь с обработкой персональных данных согласно <a href="privacy.html">Политике конфиденциальности</a>.</span>
+              <span>Соглашаюсь с <a href="privacy.html">Политикой конфиденциальности</a>.</span>
             </label>
-
             <p class="form-message" id="phone-error" role="alert" aria-live="polite"></p>
-            <button class="primary-button" id="request-code" type="submit">
-              <span>Отправить код</span><span class="button-arrow" aria-hidden="true">→</span>
-            </button>
+            <button class="primary-button" id="request-code" type="submit"><span>Продолжить</span><span aria-hidden="true">→</span></button>
           </form>
-          <p class="screen-footnote">Номер используется для подтверждения аккаунта и входа.</p>
         </section>
 
         <section class="auth-screen" id="otp-screen" aria-labelledby="otp-title" hidden>
           <div class="screen-toolbar">
-            <button class="back-button" id="back-to-phone" type="button"><span aria-hidden="true">←</span> Изменить номер</button>
-            <span class="step-label">03 / 03</span>
+            <button class="back-button" id="back-to-phone" type="button">← Изменить номер</button>
           </div>
-          <p class="screen-kicker">ЕЩЁ ОДИН ШАГ</p>
-          <h2 id="otp-title">Проверь SMS</h2>
-          <p class="screen-copy">Мы отправили шестизначный код на номер <strong id="sent-phone" class="phone-highlight"></strong>.</p>
-
+          <p class="screen-overline">ПОДТВЕРЖДЕНИЕ</p>
+          <h1 id="otp-title">Введите код.</h1>
+          <p class="screen-copy">Отправили SMS на <strong id="sent-phone" class="phone-highlight"></strong>.</p>
           <form id="otp-form" class="auth-form" novalidate>
             <div class="field-group">
-              <label for="otp-code">Код подтверждения</label>
+              <label for="otp-code">Код из SMS</label>
               <input id="otp-code" name="code" class="otp-input" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" placeholder="000000" required>
-              <span class="field-hint">Введи 6 цифр из сообщения.</span>
             </div>
             <p class="form-message" id="otp-error" role="alert" aria-live="polite"></p>
-            <button class="primary-button" id="verify-code" type="submit">
-              <span>Подтвердить</span><span class="button-arrow" aria-hidden="true">→</span>
-            </button>
+            <button class="primary-button" id="verify-code" type="submit"><span>Подтвердить</span><span aria-hidden="true">→</span></button>
           </form>
-
           <div class="resend-row">
-            <span>Не пришло сообщение?</span>
+            <span>Не пришло SMS?</span>
             <button class="text-button" id="resend-code" type="button" disabled>Повторить через 60 сек.</button>
           </div>
-          <p class="screen-footnote">Никому не сообщай код подтверждения.</p>
         </section>
 
         <section class="auth-screen success-screen" id="success-screen" aria-labelledby="success-title" hidden>
           <div class="success-symbol" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </div>
-          <p class="screen-kicker">ПОДТВЕРЖДЕНИЕ ПРОЙДЕНО</p>
-          <h2 id="success-title">Ты внутри.</h2>
-          <p class="screen-copy">Номер подтверждён. Аккаунт Hostor готов к работе.</p>
+          <p class="screen-overline">HOSTOR</p>
+          <h1 id="success-title">Готово.</h1>
+          <p class="screen-copy">Аккаунт подтверждён.</p>
           <div class="account-summary">
-            <span>ТВОЙ АККАУНТ</span>
             <strong id="account-name">Пользователь</strong>
-            <small id="account-phone"></small>
+            <span id="account-phone"></span>
           </div>
           <p class="form-message" id="success-error" role="alert" aria-live="polite"></p>
           <button class="secondary-button" id="sign-out" type="button">Выйти из аккаунта</button>
         </section>
 
-        <div class="panel-bottom">
-          <span>HOSTOR © 2026</span>
-          <a href="privacy.html">ПОЛИТИКА КОНФИДЕНЦИАЛЬНОСТИ <span aria-hidden="true">↗</span></a>
-        </div>
+        <footer class="panel-footer">
+          <span>© HOSTOR 2026</span>
+          <a href="privacy.html">Конфиденциальность ↗</a>
+        </footer>
       </section>
     </main>
-
-    <footer class="page-footer">
-      <span>МУЗЫКА — ЭТО ТВОЁ ПРОСТРАНСТВО.</span>
-      <a href="https://github.com/mosimlolp16-cmd/hostor-music" target="_blank" rel="noopener noreferrer">GITHUB <span aria-hidden="true">↗</span></a>
-    </footer>
   </div>
 </body>
 </html>
